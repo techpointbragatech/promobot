@@ -480,3 +480,8 @@ a{color:#14703f}
 .small-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:720px){.site-foot a{display:inline-block;padding:8px 0}}
 :focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+/* boas-vindas a quem vem do Instagram */
+.welcome-ig{display:flex;align-items:center;gap:6px;margin:12px 0 4px;background:linear-gradient(90deg,#fff3c4,#ffe8a3);border:1px solid #f5d77a;border-radius:14px}
+.welcome-ig a{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:44px;color:#3d2e00;text-decoration:none;font-size:15px}
+.welcome-ig .wi-go{margin-left:auto;font-weight:800}
+.welcome-ig button{width:44px;height:44px;border:0;background:none;font-size:16px;color:#7a5a00;cursor:pointer;flex:none}

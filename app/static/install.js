@@ -86,6 +86,12 @@
     }
 
     // abre sozinha ao entrar no site (exceto na própria página de instalação)
-    if (document.body.dataset.page !== 'instalar' && !recentlyDismissed()) setTimeout(openModal, 1200);
+    // conta visitas (uma por sessão do browser); na primeira visita não interrompe quem acabou de chegar
+    let visits = 1;
+    try {
+      visits = parseInt(localStorage.getItem('pb-visits') || '0', 10);
+      if (!sessionStorage.getItem('pb-visit')) { visits += 1; localStorage.setItem('pb-visits', String(visits)); sessionStorage.setItem('pb-visit', '1'); }
+    } catch (e) {}
+    if (document.body.dataset.page !== 'instalar' && visits >= 2 && !recentlyDismissed()) setTimeout(openModal, 1200);
   });
 })();
