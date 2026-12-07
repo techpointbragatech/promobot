@@ -58,6 +58,8 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "promobot011@gmail.com")  # emai
 DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "")
 DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "")
 DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "")
+# Instagram do PromoBot (cabeçalho e rodapé)
+INSTAGRAM_URL = os.environ.get("INSTAGRAM_URL", "https://www.instagram.com/promobot011/")
 LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "7 de dezembro de 2026")
 # Google AdSense (anúncios). Vazio = sem anúncios. O aviso de consentimento (RGPD) é o do
 # próprio Google, configurado no AdSense em «Privacidade e mensagens».

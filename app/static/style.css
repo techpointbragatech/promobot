@@ -485,3 +485,9 @@ a{color:#14703f}
 .welcome-ig a{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:44px;color:#3d2e00;text-decoration:none;font-size:15px}
 .welcome-ig .wi-go{margin-left:auto;font-weight:800}
 .welcome-ig button{width:44px;height:44px;border:0;background:none;font-size:16px;color:#7a5a00;cursor:pointer;flex:none}
+/* Instagram no cabeçalho (ícone redondo ao lado do Telegram) */
+.ig-cta{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);box-shadow:0 2px 10px rgba(214,36,159,.35)}
+.ig-cta svg{width:20px;height:20px;fill:#fff}
+@media (max-width:1100px){.ig-cta{order:3}}
+@media (max-width:720px){.ig-cta{order:2;width:40px;height:40px}}
