@@ -45,6 +45,11 @@
     <div><b>Queres a tua loja aqui?</b> Aparece em destaque para quem anda à procura de promoções.</div>
     <a class="btn small-btn ghost" href="/anunciar">Anunciar</a>
   </div>
+  {% if cfg.TELEGRAM_URL %}<div class="ps-item">
+    <span class="ps-ico" aria-hidden="true">✈️</span>
+    <div><b>Recebe as melhores promoções no Telegram.</b> O robô publica lá os maiores descontos verdadeiros, assim que os encontra.</div>
+    <a class="btn small-btn" href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">Seguir</a>
+  </div>{% endif %}
 </section>
 <script src="/static/deals.js?v=1"></script>
 {% endblock %}
