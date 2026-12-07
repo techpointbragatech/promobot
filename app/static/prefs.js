@@ -30,15 +30,10 @@
   }
   apply();
 
-  // sem zoom: o iPhone ignora «user-scalable=no», por isso bloqueia-se o gesto de dois dedos e o toque duplo
+  // sem zoom: o iPhone ignora «user-scalable=no», por isso bloqueia-se o gesto de dois dedos
+  // (o toque duplo já está desligado no CSS com «touch-action: manipulation»)
   // (quem precisa de letra maior tem a opção nos Ajustes)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
-  let lastTouch = 0;
-  document.addEventListener('touchend', e => {
-    const now = Date.now();
-    if (now - lastTouch < 300 && !e.target.closest('input, textarea, select')) e.preventDefault();
-    lastTouch = now;
-  }, { passive: false });
   window.addEventListener('storage', e => { if (e.key === K_BIG || e.key === K_STORES) apply(); });
 })();
