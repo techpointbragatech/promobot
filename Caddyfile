@@ -1,0 +1,11 @@
+# Domínio do PromoBot. O Caddy trata do certificado HTTPS sozinho
+# (os registos DNS A de promobot.store e www.promobot.store têm de apontar para o IP do servidor).
+promobot.store {
+    encode gzip
+    reverse_proxy promobot:8000
+}
+
+# www → endereço principal
+www.promobot.store {
+    redir https://promobot.store{uri} permanent
+}

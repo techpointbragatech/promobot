@@ -1,0 +1,7 @@
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ request.url.include_query_params(pagina=page - 1) }}">← Anterior</a>{% endif %}
+  <span>Página {{ page }} de {{ pages }}</span>
+  {% if page < pages %}<a href="{{ request.url.include_query_params(pagina=page + 1) }}">Seguinte →</a>{% endif %}
+</nav>
+{% endif %}

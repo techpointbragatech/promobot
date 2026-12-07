@@ -1,0 +1,6 @@
+<nav class="store-tabs" aria-label="Supermercados">
+  <a class="stab {% if not loja %}on{% endif %}" href="/">Todos<small>{{ stats.deals }}</small></a>
+  {% for st in store_tabs %}
+  <a class="stab stab-{{ st.key }} {% if loja == st.key %}on{% endif %}" href="/loja/{{ st.key }}">{{ st.label }}<small>{{ st.deals }}</small></a>
+  {% endfor %}
+</nav>

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Descarregar a app · {{ site_name }}{% endblock %}
+{% block page %}instalar{% endblock %}
+{% block content %}
+<section class="install-hero">
+  <img src="/static/icon.svg" alt="" width="96" height="96">
+  <div>
+    <h1>Descarrega a app {{ site_name }}</h1>
+    <p>Põe o {{ site_name }} no ecrã principal do telemóvel e abre-o como uma app normal: ecrã inteiro, sem barra do browser, e os favoritos sempre à mão. É grátis, não precisa de loja de apps e ocupa quase nada.</p>
+    <button type="button" class="btn big" id="install-btn" hidden>📲 Instalar agora</button>
+    <p class="box good" id="installed-msg" hidden>✅ A app já está instalada neste aparelho.</p>
+  </div>
+</section>
+
+<div class="os-tabs" role="tablist">
+  <button type="button" class="os-tab" data-os="iphone" role="tab">iPhone / iPad</button>
+  <button type="button" class="os-tab" data-os="android" role="tab">Android</button>
+  <button type="button" class="os-tab" data-os="pc" role="tab">Computador</button>
+</div>
+
+<section class="panel steps" data-os-panel="iphone">
+  <h2>No iPhone ou iPad</h2>
+  <ol class="step-list">
+    <li><span class="n">1</span><div><b>Abre este site no Safari.</b><br><span class="muted">No iPhone, só o Safari (ou o Chrome, em iOS 16.4 ou mais recente) consegue adicionar ao ecrã principal.</span></div></li>
+    <li><span class="n">2</span><div>Toca no botão <b>Partilhar</b> <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> em baixo, ao centro do ecrã (no iPad fica em cima, à direita).</div></li>
+    <li><span class="n">3</span><div>Desliza a lista para baixo e toca em <b>«Adicionar ao ecrã principal»</b> <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>.</div></li>
+    <li><span class="n">4</span><div>Toca em <b>«Adicionar»</b>, no canto superior direito. O ícone do {{ site_name }} aparece no ecrã principal. ✅</div></li>
+  </ol>
+</section>
+
+<section class="panel steps" data-os-panel="android">
+  <h2>No Android</h2>
+  <ol class="step-list">
+    <li><span class="n">1</span><div><b>Abre este site no Chrome</b> (também funciona no Samsung Internet e no Edge).</div></li>
+    <li><span class="n">2</span><div>Se aparecer o botão <b>«Instalar agora»</b> no topo desta página, toca nele e confirma. Já está!</div></li>
+    <li><span class="n">3</span><div>Se não aparecer, toca no menu <b>⋮</b> no canto superior direito.</div></li>
+    <li><span class="n">4</span><div>Escolhe <b>«Instalar app»</b> ou <b>«Adicionar ao ecrã principal»</b> e confirma. O ícone do {{ site_name }} aparece junto das outras apps. ✅</div></li>
+  </ol>
+</section>
+
+<section class="panel steps" data-os-panel="pc">
+  <h2>No computador</h2>
+  <ol class="step-list">
+    <li><span class="n">1</span><div><b>Chrome ou Edge:</b> clica no ícone de instalar <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6M9 11l3 3 3-3M8 21h8"/></svg></span> na barra de endereço, ou usa o botão «Instalar agora» acima.</div></li>
+    <li><span class="n">2</span><div><b>Safari (Mac):</b> menu <b>Ficheiro → Adicionar à Dock</b>.</div></li>
+    <li><span class="n">3</span><div>Também podes simplesmente guardar o site nos marcadores.</div></li>
+  </ol>
+</section>
+
+<section class="panel narrow prose">
+  <h2>Perguntas frequentes</h2>
+  <p><b>Porque não está na App Store ou no Google Play?</b><br>O {{ site_name }} é uma app web. Instala-se diretamente a partir do site, está sempre atualizada e não precisa de lojas de apps.</p>
+  <p><b>Ocupa muito espaço?</b><br>Não, quase nada: menos de 1 MB.</p>
+  <p><b>Os meus favoritos passam para a app?</b><br>No Android e no computador, sim. No iPhone, a app instalada tem a sua própria memória: se já tinhas favoritos no Safari, usa «Passar para outro aparelho» na página <a href="/favoritos">Favoritos</a> e abre o link dentro da app.</p>
+  <p><b>Como desinstalo?</b><br>Como qualquer app: carrega no ícone sem largar e escolhe «Remover» ou «Desinstalar».</p>
+</section>
+
+<script>
+(function () {
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/.test(ua);
+  // iPadOS identifica-se como Mac; distingue-se por ter ecrã tátil
+  const isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const tabs = document.querySelectorAll('.os-tab');
+  function show(os) {
+    tabs.forEach(t => t.classList.toggle('on', t.dataset.os === os));
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.os === os));
+    document.querySelectorAll('[data-os-panel]').forEach(p => { p.hidden = p.dataset.osPanel !== os; });
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.os)));
+  show(isIOS ? 'iphone' : isAndroid ? 'android' : 'pc');
+
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) document.getElementById('installed-msg').hidden = false;
+
+  // Android / Chrome / Edge: usa o pedido de instalação nativo (ver /static/install.js)
+  const btn = document.getElementById('install-btn');
+  const sync = () => { btn.hidden = !PromoInstall.canPrompt(); };
+  PromoInstall.onChange(sync); sync();
+  btn.addEventListener('click', async () => {
+    if (await PromoInstall.prompt()) document.getElementById('installed-msg').hidden = false;
+  });
+  window.addEventListener('appinstalled', () => { btn.hidden = true; document.getElementById('installed-msg').hidden = false; });
+})();
+</script>
+{% endblock %}

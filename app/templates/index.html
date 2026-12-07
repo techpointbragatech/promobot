@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Promoções verdadeiras nos supermercados</h1>
+  <p>O robô percorre as lojas várias vezes por dia, guarda o histórico de cada preço e avisa quando um desconto é real — ou quando o «preço antigo» nunca existiu.</p>
+</section>
+
+{% include "_store_tabs.html" %}
+{% include "_filters.html" %}
+{% include "_sponsored.html" %}
+
+<div id="default-view">
+{% if sections %}
+  {% for sec in sections %}
+  <section class="store-section">
+    <header class="sec-head">
+      <h2><span class="dot dot-{{ sec.key }}"></span>{{ sec.label }}</h2>
+      <span class="muted small">{{ sec.total }} promoç{{ 'ão' if sec.total == 1 else 'ões' }}</span>
+      <a class="see-all" href="/loja/{{ sec.key }}">Ver todas →</a>
+    </header>
+    <div class="rail">{% for p in sec.rows %}{% include "_card.html" %}{% endfor %}</div>
+  </section>
+  {% endfor %}
+{% else %}
+<div class="empty">
+  <h2>🤖 O robô está a fazer a primeira volta às lojas</h2>
+  <p>Isto demora alguns minutos. Atualiza a página daqui a pouco.</p>
+</div>
+{% endif %}
+</div>
+{% include "_filter_view.html" %}
+
+<section class="promo-strip">
+  <div class="ps-item">
+    <span class="ps-ico" aria-hidden="true">☕</span>
+    <div><b>O {{ site_name }} é grátis e sem anúncios irritantes.</b> Se te poupou dinheiro, podes ajudar a mantê-lo a funcionar.</div>
+    <a class="btn small-btn" href="/apoiar">Apoiar</a>
+  </div>
+  <div class="ps-item">
+    <span class="ps-ico" aria-hidden="true">📣</span>
+    <div><b>Queres a tua loja aqui?</b> Aparece em destaque para quem anda à procura de promoções.</div>
+    <a class="btn small-btn ghost" href="/anunciar">Anunciar</a>
+  </div>
+</section>
+<script src="/static/deals.js?v=1"></script>
+{% endblock %}

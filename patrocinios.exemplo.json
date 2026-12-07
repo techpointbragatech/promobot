@@ -1,0 +1,13 @@
+[
+  {
+    "id": "talho-exemplo",
+    "nome": "Talho Exemplo (Braga)",
+    "texto": "Carne fresca da região. Mostra o PromoBot na loja e tens 10% de desconto.",
+    "link": "https://www.instagram.com/",
+    "imagem": "",
+    "loja": "",
+    "inicio": "2026-12-01",
+    "fim": "2026-12-31",
+    "ativo": true
+  }
+]

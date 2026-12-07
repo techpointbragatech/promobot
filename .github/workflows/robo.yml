@@ -1,0 +1,82 @@
+# O robô do PromoBot: de 6 em 6 horas visita as lojas, guarda os preços e publica o site em promobot.store.
+# O histórico de preços (base de dados) fica no ramo «dados», sempre com um único commit (não cresce).
+name: Robô PromoBot
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"     # 00:17, 06:17, 12:17, 18:17 (UTC)
+  workflow_dispatch:            # botão «Run workflow» para correr já
+  push:
+    branches: [main]            # mudanças no site: publica sem ir às lojas
+
+permissions:
+  contents: write               # guardar a base de dados no ramo «dados»
+  pages: write
+  id-token: write
+
+concurrency:
+  group: robo
+  cancel-in-progress: false
+
+env:
+  STATIC_SITE: "1"
+  DATABASE_PATH: data/promobot.db
+  SPONSORS_FILE: patrocinios.json
+  PUBLIC_BASE_URL: https://promobot.store
+
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Recuperar o histórico de preços
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin dados 2>/dev/null; then
+            git show FETCH_HEAD:promobot.db.gz | gunzip > data/promobot.db
+            ls -lh data/promobot.db
+          else
+            echo "Ainda não há histórico: começa do zero."
+          fi
+
+      - name: Robô vai às lojas e gera o site
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -f data/promobot.db ]; then
+            python -m app.static_build --out _site
+          else
+            python -m app.static_build --crawl --out _site
+          fi
+
+      - name: Guardar o histórico de preços
+        if: github.event_name != 'push'
+        run: |
+          gzip -9 -c data/promobot.db > /tmp/promobot.db.gz
+          cd "$(mktemp -d)"
+          git init -q -b dados
+          cp /tmp/promobot.db.gz .
+          git add promobot.db.gz
+          git -c user.name="Robô PromoBot" -c user.email="robo@promobot.store" commit -qm "Preços de $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dados
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publicar:
+    needs: robo
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

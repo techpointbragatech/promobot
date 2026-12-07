@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Promoções {{ store_label(loja) }} · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1><span class="dot dot-{{ loja }}"></span> Promoções {{ store_label(loja) }}</h1>
+  <p>Todas as promoções do {{ store_label(loja) }} que o robô encontrou, com o histórico de cada preço.</p>
+</section>
+{% include "_store_tabs.html" %}
+{% include "_filters.html" %}
+{% include "_sponsored.html" %}
+
+<div id="default-view">
+  <p class="count">{{ total }} promoç{{ 'ão' if total == 1 else 'ões' }} no {{ store_label(loja) }}</p>
+  {% if products %}
+  <div class="grid">{% for p in products %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><h2>Sem promoções neste momento</h2><p><a href="/">Ver todas as lojas</a></p></div>
+  {% endif %}
+</div>
+{% include "_filter_view.html" %}
+<script src="/static/deals.js?v=1"></script>
+{% endblock %}

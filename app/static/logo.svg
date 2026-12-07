@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 280">
+  <g transform="translate(12 12) scale(.5)">
+    <rect width="512" height="512" rx="112" fill="#0f5132"/>
+    <path d="M256 128 L368 210 L368 396 L144 396 L144 210 Z" fill="#ffb703" stroke="#ffb703" stroke-width="44" stroke-linejoin="round"/>
+    <path d="M256 186 C 252 118 300 76 356 84" fill="none" stroke="#d8f3dc" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="362" cy="84" r="20" fill="#d8f3dc"/><circle cx="256" cy="190" r="22" fill="#0f5132"/>
+    <rect x="188" y="246" width="48" height="60" rx="24" fill="#0f5132"/><rect x="276" y="246" width="48" height="60" rx="24" fill="#0f5132"/>
+    <circle cx="221" cy="264" r="9" fill="#fff"/><circle cx="309" cy="264" r="9" fill="#fff"/>
+    <path d="M206 342 Q256 384 306 342" fill="none" stroke="#0f5132" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <text x="310" y="168" font-family="-apple-system,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="128" font-weight="800" letter-spacing="-4" fill="#0f5132">Promo<tspan fill="#e09b00">Bot</tspan></text>
+  <text x="314" y="228" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="38" font-weight="500" fill="#66706b">promoções verdadeiras nos supermercados</text>
+</svg>

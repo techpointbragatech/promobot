@@ -1,0 +1,7 @@
+{# Pequenos blocos reutilizados nas páginas legais #}
+{% macro contact() -%}
+{% if cfg.CONTACT_EMAIL %}<a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>{% elif cfg.OWNER_URL %}através da <a href="{{ cfg.OWNER_URL }}" target="_blank" rel="noopener">página de contactos</a>{% else %}através dos contactos do {{ cfg.OWNER_NAME }}{% endif %}
+{%- endmacro %}
+{% macro owner() -%}
+<b>{{ cfg.OWNER_NAME }}</b>{% if cfg.OWNER_NIF %}, NIF {{ cfg.OWNER_NIF }}{% endif %}{% if cfg.OWNER_ADDRESS %}, com sede em {{ cfg.OWNER_ADDRESS }}{% endif %}
+{%- endmacro %}

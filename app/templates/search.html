@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Pesquisa · {{ site_name }}{% endblock %}
+{% block page %}pesquisa{% endblock %}
+{% block content %}
+<h1 class="h" id="s-title">Pesquisa</h1>
+<p class="count" id="s-count">Escreve o que procuras na caixa de pesquisa, lá em cima.</p>
+<div class="grid" id="s-grid"></div>
+<p class="center"><button type="button" class="btn ghost" id="s-more" hidden>Mostrar mais</button></p>
+<div class="empty" id="s-empty" hidden><h2>Nada encontrado</h2>
+  <p>Experimenta outra palavra{% if not cfg.STATIC_SITE %}, ou <a href="/seguir">cola o link do produto e o robô passa a vigiá-lo</a>{% endif %}.</p></div>
+<script>
+(async function () {
+  const q = (new URLSearchParams(location.search).get('q') || '').trim();
+  const input = document.querySelector('.search input');
+  if (input) input.value = q;
+  if (!q) return;
+  document.getElementById('s-title').textContent = `Resultados para «${q}»`;
+  document.title = q + ' · {{ site_name }}';
+  const count = document.getElementById('s-count'), grid = document.getElementById('s-grid'), more = document.getElementById('s-more');
+  count.textContent = 'A procurar…';
+  let d;
+  try { d = await PB.load(); } catch (e) { count.textContent = 'Sem ligação. Tenta outra vez daqui a pouco.'; return; }
+  const list = d.produtos.filter(p => PB.match(p, q))
+    .sort((a, b) => (b.d || 0) - (a.d || 0) || (b.pct || 0) - (a.pct || 0) || a.n.localeCompare(b.n));
+  count.textContent = `${list.length} produto${list.length === 1 ? '' : 's'} · as promoções aparecem primeiro`;
+  document.getElementById('s-empty').hidden = list.length > 0;
+  let shown = 96;
+  const draw = () => { PB.render(grid, list.slice(0, shown)); more.hidden = list.length <= shown; };
+  more.onclick = () => { shown += 96; draw(); };
+  draw();
+})();
+</script>
+{% endblock %}

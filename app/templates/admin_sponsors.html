@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Patrocínios · {{ site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<article class="panel narrow prose legal">
+  <h1>Patrocínios</h1>
+  {% if report is none %}
+  <form method="post" class="admin-form">
+    <label>Código de administração <input type="password" name="token" autocomplete="current-password" required></label>
+    <button class="btn">Ver números</button>
+  </form>
+  {% if erro %}<p class="box">Código errado.</p>{% endif %}
+  {% else %}
+  <p class="muted small">Ficheiro: <code>{{ file }}</code> — edita-o para pôr, mudar ou tirar destaques (é relido sozinho).</p>
+  <h2>Pedidos de quem quer anunciar</h2>
+  {% if requests %}
+  <table class="admin-table"><tr><th>Data</th><th>Negócio</th><th>Contacto</th><th>Onde</th><th>Mensagem</th></tr>
+    {% for r in requests %}<tr><td>{{ r.ts[:10] }}</td><td>{{ r.negocio }}{% if r.localidade %}<br><span class="muted small">{{ r.localidade }}</span>{% endif %}</td>
+      <td>{{ r.contacto }}</td><td>{{ r.pacote_nome }}</td><td>{{ r.mensagem }}</td></tr>{% endfor %}
+  </table>
+  <p class="muted small">Os pedidos são apagados sozinhos ao fim de 12 meses.</p>
+  {% else %}<p>Ainda não há pedidos.</p>{% endif %}
+  <h2>Destaques no ficheiro</h2>
+  {% if items %}
+  <table class="admin-table"><tr><th>ID</th><th>Nome</th><th>Onde</th><th>Período</th><th>Estado</th></tr>
+    {% for s in items %}<tr><td><code>{{ s.id }}</code></td><td>{{ s.nome }}</td><td>{{ store_label(s.loja) if s.loja else 'Página inicial' }}</td>
+      <td>{{ s.inicio or '…' }} → {{ s.fim or '…' }}</td><td>{{ '🟢 a mostrar' if s.id in active_ids else '⚪ parado' }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>Nenhum destaque no ficheiro (ou o ficheiro não existe).</p>{% endif %}
+  <h2>Números</h2>
+  {% if report %}
+  <table class="admin-table"><tr><th>Destaque</th><th>Visto</th><th>Cliques</th><th>% cliques</th><th>Período</th></tr>
+    {% for r in report %}<tr><td>{{ r.nome }} <code>{{ r.id }}</code></td><td>{{ r.views }}</td><td>{{ r.clicks }}</td><td>{{ r.ctr }}%</td><td>{{ r.desde }} → {{ r.ate }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>Ainda sem números.</p>{% endif %}
+  {% endif %}
+</article>
+{% endblock %}

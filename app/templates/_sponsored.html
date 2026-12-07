@@ -1,0 +1,22 @@
+{% if sponsor_slot %}
+{% set onde = ('loja:' ~ f.loja) if f.loja else 'inicio' %}
+<section class="sponsored" aria-label="Destaques patrocinados">
+  <header class="spon-head"><h2>Em destaque</h2><a class="spon-tag" href="/anunciar#o-que-e" title="O que é isto?">Patrocinado ⓘ</a></header>
+  <div class="spon-list">
+    {% for s in sponsored %}
+    <a class="spon-card" href="{{ s.link if cfg.STATIC_SITE else '/patrocinio/' ~ s.id }}" target="_blank" rel="sponsored noopener">
+      {% if s.imagem %}<img src="{{ s.imagem }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="spon-ini" aria-hidden="true">{{ s.nome[:1] }}</span>{% endif %}
+      <span class="spon-txt"><b>{{ s.nome }}</b>{% if s.texto %}<span>{{ s.texto }}</span>{% endif %}</span>
+      <span class="spon-go" aria-hidden="true">→</span>
+    </a>
+    {% endfor %}
+    {% if sponsored|length < cfg.SPONSOR_SLOTS %}
+    <a class="spon-card spon-free" href="/anunciar?onde={{ onde|urlencode }}#pedido">
+      <span class="spon-ini spon-plus" aria-hidden="true">+</span>
+      <span class="spon-txt"><b>Queres a tua loja aqui?</b><span>{% if f.loja %}Aparece a quem procura promoções no {{ store_label(f.loja) }}.{% else %}Aparece em destaque a quem anda à procura de promoções.{% endif %}</span></span>
+      <span class="spon-go" aria-hidden="true">→</span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

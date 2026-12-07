@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Patrocínios · Anunciar no {{ site_name }}{% endblock %}
+{% block page %}anunciar{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>📣 Queres a tua loja aqui?</h1>
+  <p>O {{ site_name }} é visitado por pessoas que estão, nesse momento, a decidir onde fazer as compras. Com um destaque patrocinado, o teu negócio aparece no topo das promoções, a quem procura poupar.</p>
+</section>
+
+<section class="what-is" id="o-que-e">
+  <div class="wi-text">
+    <h2>O que é o «Em destaque»?</h2>
+    <p>É uma faixa no topo da app, por cima das promoções encontradas pelo robô, onde aparecem <b>negócios que pagam para ser vistos</b>. Cada negócio tem um cartão com:</p>
+    <ul>
+      <li><b>Nome</b> do negócio e, se quiseres, o teu <b>logótipo ou uma foto</b></li>
+      <li><b>Uma frase</b> curta (até 140 caracteres), por exemplo uma promoção tua</li>
+      <li><b>Um link</b> — o teu site, Instagram, Facebook ou Google Maps. Quem toca no cartão vai lá ter</li>
+    </ul>
+    <p>Aparecem <b>no máximo {{ cfg.SPONSOR_SLOTS }} destaques de cada vez</b>. Se houver mais, vão rodando, para todos terem a sua vez. Todos levam a etiqueta <b>«Patrocinado»</b>, para quem usa a app saber que é publicidade.</p>
+  </div>
+  <div class="wi-demo" aria-hidden="true">
+    <div class="spon-head"><h2>Em destaque</h2><span class="spon-tag">Patrocinado</span></div>
+    <div class="spon-card"><span class="spon-ini">O</span><span class="spon-txt"><b>O teu negócio</b><span>A tua frase aqui, por exemplo: -10% para quem mostrar o {{ site_name }}.</span></span><span class="spon-go">→</span></div>
+    <p class="muted small">Assim fica o teu cartão na app.</p>
+  </div>
+</section>
+
+<h2 class="h">Como funciona</h2>
+<section class="ways-grid">
+  <div class="way"><span>⭐</span><h2>Ficas «Em destaque»</h2><p>Um cartão com o nome, uma frase, a imagem e o link do teu negócio, por cima das promoções.</p></div>
+  <div class="way"><span>🏪</span><h2>Escolhes onde</h2><p>Na página inicial, para toda a gente, ou só num supermercado, por exemplo ao lado do Lidl da tua zona.</p></div>
+  {% if cfg.STATIC_SITE %}<div class="way"><span>🔗</span><h2>Levamos-te clientes</h2><p>Quem toca no cartão vai direto ao teu site, Instagram ou Google Maps.</p></div>{% else %}<div class="way"><span>📊</span><h2>Vês os resultados</h2><p>Dizemos-te quantas vezes o destaque foi visto e quantas pessoas clicaram, dia a dia.</p></div>{% endif %}
+</section>
+
+<h2 class="h">Pacotes</h2>
+<section class="pack-grid">
+  <div class="pack hl">
+    <h3>⭐ Página inicial</h3>
+    <div class="price">{{ cfg.SPONSOR_PRICE_HOME or 'Sob consulta' }}</div>
+    <ul><li>Visto por todos os visitantes</li><li>No topo, antes das promoções</li><li>Até {{ cfg.SPONSOR_SLOTS }} destaques de cada vez</li></ul>
+    <a class="btn" href="?onde=inicio#pedido">Quero este</a>
+  </div>
+  <div class="pack">
+    <h3>🏪 Num supermercado</h3>
+    <div class="price">{{ cfg.SPONSOR_PRICE_STORE or 'Sob consulta' }}</div>
+    <ul><li>Só no separador do supermercado que escolheres</li><li>Ideal para negócios perto dessa loja</li><li>Mais barato e mais direcionado</li></ul>
+    <a class="btn ghost" href="?onde=nao-sei#pedido">Quero este</a>
+  </div>
+</section>
+
+<article class="panel narrow prose legal" id="pedido">
+  <h2>Pedir um destaque</h2>
+  {% if cfg.STATIC_SITE %}
+  <p>Envia-nos um email com estes dados e entramos em contacto contigo com uma proposta. Não pagas nada agora.</p>
+  <ul>
+    <li><b>Nome do negócio</b> e localidade</li>
+    <li><b>Contacto</b> (telemóvel ou Instagram)</li>
+    <li><b>Onde queres aparecer:</b> página inicial ou num supermercado (qual)</li>
+    <li>O que queres anunciar e durante quanto tempo</li>
+  </ul>
+  {% set corpo = "Nome do negócio:\nLocalidade:\nContacto (telemóvel ou Instagram):\nOnde quero aparecer (página inicial / supermercado):\nO que quero anunciar e durante quanto tempo:\n" %}
+  <p><a class="btn big" href="mailto:{{ cfg.CONTACT_EMAIL }}?subject={{ ('Destaque no ' ~ site_name)|urlencode }}&body={{ corpo|urlencode }}">📩 Pedir destaque por email</a></p>
+  <p class="muted small">Ou escreve diretamente para <a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>.</p>
+  <div class="pay-note"><span>💳</span><span>O pagamento é combinado contigo depois de aceitares a proposta. Em breve também por <b>MB WAY</b>.</span></div>
+  {% elif enviado %}
+  <p class="box good">✅ <b>Pedido recebido!</b> Vamos entrar em contacto contigo pelo contacto que deixaste, com a proposta e os próximos passos.</p>
+  {% else %}
+  <p>Deixa os teus dados e entramos em contacto contigo com uma proposta. Não pagas nada agora.</p>
+  {% if erro %}<p class="box warn">{{ erro }}</p>{% endif %}
+  <form method="post" action="/anunciar" class="req-form">
+    <div class="row2c">
+      <label>Nome do negócio *<input name="negocio" required maxlength="80" placeholder="ex.: Talho do Zé"></label>
+      <label>Localidade<input name="localidade" maxlength="60" placeholder="ex.: Braga"></label>
+    </div>
+    <label>Contacto (telemóvel ou Instagram) *<input name="contacto" required maxlength="120" placeholder="ex.: 9xx xxx xxx ou @talhodoze"></label>
+    <label>Onde queres aparecer
+      <select name="pacote">
+        <option value="nao-sei">Ainda não sei</option>
+        {% for p in packages %}<option value="{{ p.key }}" {% if onde == p.key %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Mensagem<textarea name="mensagem" maxlength="600" placeholder="O que queres anunciar? Durante quanto tempo?"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Não preencher<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="check"><input type="checkbox" name="aceito" value="1" required> <span>Aceito que o {{ site_name }} guarde estes dados para me contactar sobre o destaque (até 12 meses). <a href="/privacidade">Privacidade</a></span></label>
+    <div class="pay-note"><span>💳</span><span>O pagamento é combinado contigo depois de aceitares a proposta. Em breve também por <b>MB WAY</b>.</span></div>
+    <button class="btn big">📩 Enviar pedido</button>
+  </form>
+  {% endif %}
+
+  <h2>Perguntas frequentes</h2>
+  <dl class="faq">
+    <dt>Quanto tempo fica o destaque?</dt><dd>Combinamos contigo: uma semana, um mês, ou outro período. O destaque liga e desliga sozinho nas datas combinadas.</dd>
+    <dt>Posso mudar o texto ou a imagem a meio?</dt><dd>Sim, diz-nos e atualizamos.</dd>
+    <dt>Onde aparece exatamente?</dt><dd>No pacote «Página inicial», a toda a gente que abre a app. No pacote «Num supermercado», só a quem está a ver as promoções desse supermercado (por exemplo, só no separador do Lidl).</dd>
+    {% if not cfg.STATIC_SITE %}<dt>Como sei se está a resultar?</dt><dd>Enviamos-te o número de vezes que o destaque foi visto e de toques no teu cartão.</dd>{% endif %}
+    <dt>Como pago?</dt><dd>Combinamos contigo depois de aceitares a proposta. Em breve também por MB WAY.</dd>
+  </dl>
+  {% if cfg.CONTACT_EMAIL and not cfg.STATIC_SITE %}<p>Preferes falar por email? Escreve para <a href="mailto:{{ cfg.CONTACT_EMAIL }}?subject=Destaque%20no%20{{ site_name }}">{{ cfg.CONTACT_EMAIL }}</a>.</p>{% endif %}
+
+  <h2>Regras</h2>
+  <ul>
+    <li>Todos os destaques são marcados como <b>«Patrocinado»</b>, de forma bem visível. Nunca misturamos publicidade com as promoções encontradas pelo robô.</li>
+    <li>Um patrocínio <b>não altera</b> preços, descontos, ordenação nem a avaliação «desconto verdadeiro / duvidoso» de nenhum produto.</li>
+    <li>Não aceitamos publicidade enganosa, nem de apostas, tabaco, bebidas alcoólicas dirigidas a menores ou produtos ilegais.</li>
+    <li>Não usamos cookies de publicidade nem partilhamos dados de quem visita a app.</li>
+  </ul>
+</article>
+{% endblock %}

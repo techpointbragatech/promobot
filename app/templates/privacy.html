@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_legal.html" import contact, owner %}
+{% block title %}Privacidade e cookies · {{ site_name }}{% endblock %}
+{% block content %}
+<article class="panel narrow prose legal">
+  <h1 class="h">Política de privacidade e cookies</h1>
+  <p class="muted small">Última atualização: {{ cfg.LEGAL_UPDATED }}</p>
+
+  <div class="box good">Resumo: <b>não pedes conta, não usamos cookies e não fazemos publicidade nem rastreamento.</b> Os teus favoritos ficam guardados apenas no teu aparelho.</div>
+
+  <h2>1. Responsável pelo tratamento</h2>
+  <p>{{ owner() }}. Para qualquer questão sobre privacidade ou para exercer os teus direitos, contacta-nos {{ contact() }}.</p>
+
+  <h2>2. Que dados tratamos e porquê</h2>
+  <table class="runs">
+    <tr><th>Dados</th><th>Para quê</th><th>Fundamento</th><th>Quanto tempo</th></tr>
+    <tr><td>Endereço IP, data/hora e página pedida (registos técnicos do servidor)</td><td>Fazer o site funcionar, segurança e prevenção de abusos</td><td>Interesse legítimo</td><td>{% if cfg.STATIC_SITE %}Pelo GitHub, conforme a política dele{% else %}Até 30 dias{% endif %}</td></tr>
+    {% if not cfg.STATIC_SITE %}<tr><td>Endereço IP ao usar «Seguir um produto»</td><td>Limitar o número de pedidos por pessoa (anti-abuso)</td><td>Interesse legítimo</td><td>Só em memória, até 1 hora</td></tr>
+    <tr><td>Links de produtos que colas em «Seguir um produto»</td><td>Vigiar o preço e mostrá-lo a todos</td><td>Pedido teu</td><td>Enquanto o produto estiver no site</td></tr>
+    <tr><td>Número de vezes que cada destaque patrocinado foi mostrado e clicado, por dia</td><td>Dar números aos anunciantes</td><td>Interesse legítimo</td><td>Só totais anónimos, sem IP nem nada que te identifique</td></tr>
+    <tr><td>Nome do negócio, contacto, localidade e mensagem do formulário «Queres a tua loja aqui?»</td><td>Contactar-te com uma proposta de destaque patrocinado</td><td>Consentimento / diligências pré-contratuais</td><td>Até 12 meses</td></tr>{% else %}
+    <tr><td>Emails que nos envies a pedir um destaque patrocinado</td><td>Contactar-te com uma proposta</td><td>Diligências pré-contratuais</td><td>Até 12 meses</td></tr>{% endif %}
+    <tr><td>Mensagens que nos envies</td><td>Responder-te</td><td>Interesse legítimo / pedido teu</td><td>O necessário para tratar o pedido</td></tr>
+  </table>
+  <p>Não pedimos nome, email, telefone nem morada para usar o site (só se pedires um destaque patrocinado, e apenas o contacto que escolheres dar). Não fazemos perfis, não vendemos dados e não usamos ferramentas de estatística nem cookies de publicidade. Os destaques patrocinados são iguais para toda a gente e não dependem de quem és.</p>
+
+  <h2>3. Cookies e armazenamento no teu aparelho</h2>
+  <ul>
+    <li><b>Cookies:</b> o {{ site_name }} não usa cookies, nem próprios nem de terceiros. Por isso não há aviso de cookies.</li>
+    <li><b>Favoritos:</b> a lista de favoritos é guardada só no teu aparelho, no armazenamento local do browser (<code>localStorage</code>). Não a enviamos nem a guardamos no servidor. Quando abres a página Favoritos, o browser envia apenas os números dos produtos para mostrar os preços atuais, e esse pedido não fica associado a ti. Podes apagar os favoritos a qualquer momento limpando os dados do site no browser.</li>
+    <li><b>App instalada:</b> se instalares a app, o browser guarda uma cópia de algumas páginas e ficheiros para abrir mais depressa e funcionar sem rede. Esta cópia fica só no teu aparelho.</li>
+  </ul>
+
+  <h2>4. Conteúdos de terceiros</h2>
+  <p>As imagens dos produtos são carregadas diretamente dos servidores das lojas (ex.: Pingo Doce, Auchan, Lidl, Aldi). Ao veres essas imagens, o teu browser liga-se a esses servidores, que recebem o teu endereço IP, como acontece em qualquer site. Configurámos o site para não lhes enviar a página de onde vens. Os links «Ver na loja» levam-te para o site da loja, que tem a sua própria política de privacidade.</p>
+  <p>Os destaques patrocinados levam-te ao site do anunciante e, se tiverem imagem alojada fora do {{ site_name }}, o teu browser liga-se ao servidor dessa imagem. Se fizeres um donativo, o pagamento é tratado pela plataforma escolhida (ex.: Ko-fi, Buy Me a Coffee ou o teu banco), que é responsável por esses dados.</p>
+  <p>Se seguires o nosso canal de Telegram, aplica-se também a política de privacidade do Telegram.</p>
+
+  <h2>5. Subcontratantes e transferências</h2>
+  {% if cfg.STATIC_SITE %}<p>O site está alojado no <b>GitHub Pages</b> (GitHub, Inc., EUA), que entrega as páginas e trata os registos técnicos (como o endereço IP) por nossa conta, de acordo com a <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">política de privacidade do GitHub</a>. A transferência para os EUA faz-se ao abrigo do Quadro de Privacidade de Dados UE-EUA e das cláusulas contratuais-tipo. O robô que recolhe os preços corre no GitHub Actions e não trata dados de quem visita o site.</p>{% else %}<p>O site está alojado num fornecedor de servidores que trata os registos técnicos por nossa conta. Damos preferência a fornecedores com servidores na União Europeia. Se houver transferências para fora do Espaço Económico Europeu, fazem-se com as garantias previstas no RGPD.</p>{% endif %}
+
+  <h2>6. Os teus direitos</h2>
+  <p>Nos termos do RGPD tens direito de acesso, retificação, apagamento, limitação, oposição e portabilidade dos teus dados. Para os exercer, contacta-nos {{ contact() }}. Tens também o direito de apresentar reclamação à <a href="https://www.cnpd.pt" target="_blank" rel="noopener">Comissão Nacional de Proteção de Dados (CNPD)</a>.</p>
+
+  <h2>7. Segurança</h2>
+  <p>O site usa ligação cifrada (HTTPS) e aplicamos medidas técnicas razoáveis para proteger o serviço. O robô que lê links colados por utilizadores só acede a endereços públicos, para evitar abusos.</p>
+
+  <h2>8. Menores</h2>
+  <p>O {{ site_name }} não recolhe intencionalmente dados de menores e não exige qualquer registo.</p>
+
+  <h2>9. Alterações</h2>
+  <p>Podemos atualizar esta política. A data da última atualização aparece no topo da página.</p>
+</article>
+{% endblock %}

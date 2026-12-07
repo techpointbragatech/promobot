@@ -1,0 +1,16 @@
+{# Filtros feitos no browser (sem servidor). data-loja limita a um supermercado. #}
+<div class="filters" id="deal-filters" data-loja="{{ loja }}">
+  <div class="chips" role="group" aria-label="Categorias">
+    <button type="button" class="chip on" data-cat="">Tudo</button>
+    {% for key, g in groups.items() %}<button type="button" class="chip" data-cat="{{ key }}">{{ g[0] }}</button>{% endfor %}
+  </div>
+  <div class="row">
+    <input type="search" id="f-q" placeholder="Filtrar promoções…" aria-label="Filtrar promoções">
+    <select id="f-sort" aria-label="Ordenar">
+      <option value="desconto">Maior desconto</option>
+      <option value="recentes">Mais recentes</option>
+      <option value="preco">Preço mais baixo</option>
+    </select>
+    <label class="check"><input type="checkbox" id="f-reais"> Esconder descontos duvidosos</label>
+  </div>
+</div>

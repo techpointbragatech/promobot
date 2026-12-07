@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_legal.html" import contact, owner %}
+{% block title %}Termos de utilização · {{ site_name }}{% endblock %}
+{% block content %}
+<article class="panel narrow prose legal">
+  <h1 class="h">Termos de utilização</h1>
+  <p class="muted small">Última atualização: {{ cfg.LEGAL_UPDATED }}</p>
+
+  <h2>1. Quem somos</h2>
+  <p>O {{ site_name }} é um serviço gratuito mantido por {{ owner() }} («nós»). A aplicação foi desenvolvida pela {{ cfg.DEVELOPER_NAME }}. Podes contactar-nos {{ contact() }}.</p>
+  <p>Ao usar o {{ site_name }} aceitas estes termos. Se não concordares, por favor não uses o serviço.</p>
+
+  <h2>2. O que é o {{ site_name }}</h2>
+  <p>O {{ site_name }} é um comparador e vigilante de preços. Um programa automático («robô») lê periodicamente páginas públicas das lojas online, guarda os preços e assinala as descidas e as promoções. Não vendemos produtos nem fazemos encomendas. O {{ site_name }} pode ser financiado por donativos voluntários e por destaques patrocinados (ver ponto 5).</p>
+
+  <h2>3. Preços e informação mostrada</h2>
+  <ul>
+    <li>Os preços, as imagens e as descrições vêm das páginas públicas de cada loja, no momento em que o robô as leu, e <b>podem estar desatualizados</b>.</li>
+    <li>O preço válido é sempre o que a loja pratica no momento da compra. Confirma sempre no site ou na loja física antes de comprar.</li>
+    <li>Os preços podem variar por loja física, por região (incluindo Madeira e Açores), por stock e por cartão de cliente (ex.: Lidl Plus).</li>
+    <li>As indicações «desconto duvidoso», «abaixo da média» e «mais baixo de sempre» resultam de cálculos automáticos sobre o histórico que o robô recolheu. São informativas, não acusações, e podem ter erros, sobretudo quando há pouco histórico.</li>
+  </ul>
+
+  <h2>4. Relação com as lojas e marcas</h2>
+  <p>O {{ site_name }} é independente e <b>não tem qualquer ligação</b> ao Pingo Doce, Auchan, Lidl, Aldi, Continente ou outras lojas mencionadas, nem é patrocinado por elas (salvo destaque assinalado como «Patrocinado»). Os nomes, logótipos, imagens de produtos e marcas pertencem aos respetivos titulares e são usados apenas para identificar os produtos e as lojas.</p>
+  <p>Se representas uma loja ou marca e queres que algum conteúdo seja corrigido ou removido, contacta-nos {{ contact() }} e tratamos o pedido com brevidade.</p>
+
+  <h2>5. Destaques patrocinados e donativos</h2>
+  <ul>
+    <li>Alguns espaços do site mostram <b>destaques pagos</b> por negócios ou marcas. Estão sempre assinalados como <b>«Patrocinado»</b> e são separados das promoções encontradas pelo robô.</li>
+    <li>Um patrocínio <b>nunca altera</b> preços, descontos, ordenação ou a classificação «desconto duvidoso» de qualquer produto. O conteúdo de cada destaque e o que ele promete são da responsabilidade do anunciante.</li>
+    <li>Os <b>donativos</b> são voluntários, não dão acesso a funcionalidades extra e são feitos na plataforma de pagamento escolhida, de acordo com as regras dessa plataforma. Não vemos nem guardamos os teus dados de pagamento.</li>
+  </ul>
+
+  <h2>6. Recolha de preços</h2>
+  <p>O robô lê apenas páginas públicas, respeita as regras indicadas por cada loja no ficheiro <code>robots.txt</code> e faz pausas entre pedidos para não sobrecarregar os sites. Quando uma loja bloqueia o acesso, o robô deixa de a visitar.</p>
+
+  <h2>7. «Seguir um produto»</h2>
+  {% if cfg.STATIC_SITE %}<p>Esta funcionalidade não está disponível de momento. Se quiseres que o robô passe a vigiar uma loja ou um produto, contacta-nos {{ contact() }}.</p>{% else %}
+  <ul>
+    <li>Quando colas o link de um produto, esse produto passa a ser vigiado e fica <b>visível para todos os utilizadores</b>. Não coles links pessoais (encomendas, contas, listas privadas).</li>
+    <li>Podemos recusar ou remover links que não sejam páginas de produto, que pertençam a lojas que não permitem robôs, ou que sejam abusivos.</li>
+    <li>Existe um limite de pedidos por pessoa para evitar abusos.</li>
+  </ul>{% endif %}
+
+  <h2>8. Utilização aceitável</h2>
+  <p>Não podes usar o {{ site_name }} para atividades ilegais, tentar aceder a partes do sistema não destinadas ao público, sobrecarregar o serviço com pedidos automáticos ou usá-lo para atacar terceiros. A API pública destina-se a uso pessoal e razoável.</p>
+
+  <h2>9. Disponibilidade e responsabilidade</h2>
+  <p>O serviço é fornecido «tal como está», gratuitamente e sem garantias de disponibilidade contínua, exatidão ou atualidade dos preços. Na medida permitida por lei, não somos responsáveis por decisões de compra tomadas com base na informação mostrada, nem por diferenças entre o preço mostrado e o preço praticado pela loja. Nada nestes termos limita os direitos que a lei te garante enquanto consumidor.</p>
+
+  <h2>10. Links externos</h2>
+  <p>O {{ site_name }} tem links para os sites das lojas, dos patrocinadores e das plataformas de donativos. Não controlamos esses sites e não somos responsáveis pelo seu conteúdo nem pelas suas políticas de privacidade.</p>
+
+  <h2>11. Privacidade</h2>
+  <p>O tratamento de dados pessoais está descrito na <a href="/privacidade">Política de privacidade e cookies</a>.</p>
+
+  <h2>12. Alterações</h2>
+  <p>Podemos atualizar estes termos. A data da última atualização aparece no topo desta página. As alterações importantes serão assinaladas no site.</p>
+
+  <h2>13. Lei aplicável e litígios</h2>
+  <p>Estes termos regem-se pela lei portuguesa. Em caso de litígio de consumo, podes recorrer a uma entidade de resolução alternativa de litígios de consumo (lista em <a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener">consumidor.gov.pt</a>) ou à plataforma europeia de resolução de litígios em linha.</p>
+</article>
+{% endblock %}

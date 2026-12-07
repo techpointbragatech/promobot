@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f5132"/>
+  <!-- etiqueta de preço com cara de robô -->
+  <path d="M256 128 L368 210 L368 396 L144 396 L144 210 Z" fill="#ffb703" stroke="#ffb703" stroke-width="44" stroke-linejoin="round"/>
+  <!-- furo da etiqueta + fio, que funciona como antena -->
+  <path d="M256 186 C 252 118 300 76 356 84" fill="none" stroke="#d8f3dc" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="362" cy="84" r="20" fill="#d8f3dc"/>
+  <circle cx="256" cy="190" r="22" fill="#0f5132"/>
+  <!-- olhos -->
+  <rect x="188" y="246" width="48" height="60" rx="24" fill="#0f5132"/>
+  <rect x="276" y="246" width="48" height="60" rx="24" fill="#0f5132"/>
+  <circle cx="221" cy="264" r="9" fill="#fff"/>
+  <circle cx="309" cy="264" r="9" fill="#fff"/>
+  <!-- sorriso -->
+  <path d="M206 342 Q256 384 306 342" fill="none" stroke="#0f5132" stroke-width="20" stroke-linecap="round"/>
+</svg>

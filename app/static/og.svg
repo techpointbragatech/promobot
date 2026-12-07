@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0f5132"/>
+  <circle cx="1040" cy="110" r="260" fill="#146c43" opacity=".6"/>
+  <g transform="translate(60 155) scale(.62)">
+    <path d="M256 128 L368 210 L368 396 L144 396 L144 210 Z" fill="#ffb703" stroke="#ffb703" stroke-width="44" stroke-linejoin="round"/>
+    <path d="M256 186 C 252 118 300 76 356 84" fill="none" stroke="#d8f3dc" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="362" cy="84" r="20" fill="#d8f3dc"/><circle cx="256" cy="190" r="22" fill="#0f5132"/>
+    <rect x="188" y="246" width="48" height="60" rx="24" fill="#0f5132"/><rect x="276" y="246" width="48" height="60" rx="24" fill="#0f5132"/>
+    <circle cx="221" cy="264" r="9" fill="#fff"/><circle cx="309" cy="264" r="9" fill="#fff"/>
+    <path d="M206 342 Q256 384 306 342" fill="none" stroke="#0f5132" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="300" font-family="-apple-system,'SF Pro Display',Helvetica,Arial,sans-serif" font-size="120" font-weight="800" letter-spacing="-4" fill="#fff">Promo<tspan fill="#ffb703">Bot</tspan></text>
+  <text x="404" y="368" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="34" font-weight="500" fill="#d8f3dc">Promoções verdadeiras nos supermercados</text>
+  <text x="404" y="420" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#a7d7b8">Pingo Doce · Auchan · Lidl · Aldi</text>
+</svg>

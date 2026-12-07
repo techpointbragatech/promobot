@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Como funciona · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="panel narrow prose">
+  <h1 class="h">Como funciona</h1>
+  <ol>
+    <li><b>O robô percorre as lojas</b> ({% for m in stores.values() %}{{ m.LABEL }}{% if not loop.last %}, {% endif %}{% endfor %}) a cada {{ '%g'|format(cfg.CRAWL_INTERVAL_MINUTES / 60) }} horas, página a página, com pausas para não sobrecarregar os sites.</li>
+    <li><b>Guarda o preço de cada produto</b> todos os dias e constrói um histórico.</li>
+    <li><b>Marca como promoção</b> quando a loja anuncia um desconto de pelo menos {{ cfg.MIN_DISCOUNT_PCT|int }}% ou quando o preço está {{ cfg.HISTORY_DROP_PCT|int }}% abaixo da média dos últimos 30 dias.</li>
+    <li><b>Desmascara descontos falsos:</b> se a loja diz «antes 5€» e o robô nunca viu o produto a 5€ no último mês, a promoção aparece com o aviso ⚠️.</li>
+  </ol>
+  <h2>E o «Em destaque»?</h2>
+  <p>No topo da app pode aparecer uma faixa <b>«Em destaque»</b> com negócios que pagam para ser vistos — é assim que o {{ site_name }} se mantém grátis. Estes cartões estão sempre marcados como <b>«Patrocinado»</b> e não mexem em nada das promoções: preços, descontos e avisos ⚠️ são sempre os do robô. <a href="/anunciar#o-que-e">Saber mais</a></p>
+  <p>Respeitamos o <code>robots.txt</code> de cada loja: o robô só lê as páginas que a loja permite.</p>
+  <h2>Últimas voltas do robô</h2>
+  <table class="runs">
+    <tr><th>Início</th><th>Páginas</th><th>Produtos</th><th>Estado das lojas</th></tr>
+    {% for r in runs %}<tr><td>{{ r.started_at|ago }}</td><td>{{ r.pages }}</td><td>{{ r.products }}</td><td class="small">{{ r.note or ('a correr…' if not r.finished_at else '') }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

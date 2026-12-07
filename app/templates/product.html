@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · {{ site_name }}{% endblock %}
+{% block content %}
+<a href="javascript:history.back()" class="back">← Voltar</a>
+<div class="detail">
+  <div class="detail-img">{% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}" referrerpolicy="no-referrer">{% endif %}</div>
+  <div class="detail-info">
+    <span class="store store-{{ p.store }}">{{ store_label(p.store) }}</span>
+    <h1>{{ p.name }}</h1>
+    {% if p.brand %}<p class="muted">{{ p.brand }}{% if p.category %} · {{ p.category }}{% endif %}</p>{% endif %}
+    <div class="big-price">
+      <span class="now">{{ p.price|euro }}</span>
+      {% if p.old_price %}<s>{{ p.old_price|euro }}</s>{% endif %}
+      {% if p.is_deal %}<span class="pct inline">-{{ p.discount_pct|round|int }}%</span>{% endif %}
+    </div>
+    {% if p.unit_price %}<p class="unit">{{ p.unit_price }}</p>{% endif %}
+    {% if p.promo_note %}<p class="note">🏷️ {{ p.promo_note }}</p>{% endif %}
+
+    {% if p.suspicious %}
+      <div class="box warn">⚠️ <b>Desconto duvidoso.</b> A loja anuncia «antes {{ p.old_price|euro }}», mas nos últimos 30 dias o robô nunca viu este produto a esse preço.</div>
+    {% elif p.is_deal %}
+      <div class="box good">✅ <b>Promoção:</b> {{ p.deal_reason }}</div>
+    {% else %}
+      <div class="box">Sem promoção neste momento. O robô continua a vigiar.</div>
+    {% endif %}
+
+    <dl class="facts">
+      <div><dt>Média 30 dias</dt><dd>{{ p.median30|euro }}</dd></div>
+      <div><dt>Mínimo 30 dias</dt><dd>{{ p.min30|euro }}</dd></div>
+      <div><dt>Visto pela 1.ª vez</dt><dd>{{ p.first_seen|ago }}</dd></div>
+      <div><dt>Última verificação</dt><dd>{{ p.last_seen|ago }}</dd></div>
+    </dl>
+    <div class="actions">
+      <button type="button" class="btn cart-btn" data-cart-id="{{ p.id }}" data-store="{{ p.store }}" data-store-label="{{ store_label(p.store) }}"
+              data-name="{{ p.name }}" data-price="{{ p.price }}" data-label="Adicionar ao carrinho">🛒 <span class="lbl">Adicionar ao carrinho</span></button>
+      <a class="btn ghost-green" href="{{ p.url }}" target="_blank" rel="noopener nofollow">Ver na loja ↗</a>
+      <button type="button" class="btn ghost fav-btn" data-fav-id="{{ p.id }}" data-price="{{ p.price }}" aria-pressed="false">
+        <span class="off">♡ Guardar nos favoritos</span><span class="on">♥ Nos favoritos</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Histórico de preços</h2>
+  {% if history|length > 1 %}{{ chart|safe }}{% else %}<p class="muted">O histórico começa hoje: o gráfico aparece assim que o robô voltar a ver este produto.</p>{% endif %}
+</section>
+
+{% if others %}
+<section class="panel">
+  <h2>Semelhantes noutras lojas</h2>
+  <div class="grid small">{% for p in others %}{% include "_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

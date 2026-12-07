@@ -1,0 +1,77 @@
+"""Configuração por variáveis de ambiente (ver .env.example)."""
+import os
+
+
+def _int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+DATABASE_PATH = os.environ.get("DATABASE_PATH", "data/promobot.db")
+
+# Robô
+CRAWL_INTERVAL_MINUTES = _int("CRAWL_INTERVAL_MINUTES", 360)  # ciclo completo a cada 6h
+REQUEST_DELAY_SECONDS = _float("REQUEST_DELAY_SECONDS", 2.0)  # pausa entre pedidos à mesma loja
+MAX_LISTING_PAGES_PER_STORE = _int("MAX_LISTING_PAGES_PER_STORE", 400)
+CRAWL_ON_STARTUP = os.environ.get("CRAWL_ON_STARTUP", "1") == "1"
+ENABLED_STORES = [s.strip() for s in os.environ.get("ENABLED_STORES", "continente,pingodoce,auchan,lidl,aldi").split(",") if s.strip()]
+USER_AGENT = os.environ.get(
+    "USER_AGENT",
+    "Mozilla/5.0 (compatible; PromoBot/1.0; +https://promobot.store/sobre) Chrome/130 Safari/537.36",
+)
+
+# Deteção de promoções
+MIN_DISCOUNT_PCT = _float("MIN_DISCOUNT_PCT", 10.0)  # desconto mínimo para contar como promoção
+HISTORY_DROP_PCT = _float("HISTORY_DROP_PCT", 8.0)  # descida face à mediana de 30 dias
+
+# Site público
+SITE_NAME = os.environ.get("SITE_NAME", "PromoBot")
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")  # protege /admin/crawl
+MAX_USER_PRODUCTS = _int("MAX_USER_PRODUCTS", 2000)
+
+# Telegram (opcional): canal público onde o robô publica as melhores promoções
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")  # ex.: @promobot_pt
+TELEGRAM_MIN_DISCOUNT_PCT = _float("TELEGRAM_MIN_DISCOUNT_PCT", 25.0)
+TELEGRAM_MAX_PER_CYCLE = _int("TELEGRAM_MAX_PER_CYCLE", 15)
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://promobot.store")  # endereço público da app
+
+# Responsável pelo site, que o mantém (aparece nos Termos e na Privacidade)
+OWNER_NAME = os.environ.get("OWNER_NAME", SITE_NAME)
+OWNER_URL = os.environ.get("OWNER_URL", "")  # página de contactos do responsável (opcional)
+OWNER_NIF = os.environ.get("OWNER_NIF", "")
+OWNER_ADDRESS = os.environ.get("OWNER_ADDRESS", "")
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "geral01@techpointbraga.pt")  # provisório (TechPoint) até haver email do PromoBot
+# Quem desenvolveu a app (crédito no rodapé)
+DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "TechPoint")
+DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "https://techpointbraga.pt/")  # site da TechPoint (aparece à frente do nome)
+DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "https://www.instagram.com/techpointbraga/")
+LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "6 de dezembro de 2026")
+
+# Apoiar o PromoBot (donativos). Os botões só aparecem se estiverem preenchidos.
+SUPPORT_URL = os.environ.get("SUPPORT_URL", "")  # ex.: https://ko-fi.com/promobot ou https://buymeacoffee.com/promobot
+SUPPORT_LABEL = os.environ.get("SUPPORT_LABEL", "Oferece um café ao PromoBot")
+SUPPORT_MBWAY = os.environ.get("SUPPORT_MBWAY", "")  # número MB WAY (opcional; fica público na página Apoiar)
+
+# Patrocínios: lista de destaques pagos num ficheiro JSON (ver patrocinios.exemplo.json)
+SPONSORS_FILE = os.environ.get(
+    "SPONSORS_FILE", os.path.join(os.path.dirname(DATABASE_PATH) or ".", "patrocinios.json"))
+ADVERTISE_URL = os.environ.get("ADVERTISE_URL", "") or OWNER_URL or DEVELOPER_INSTAGRAM  # onde as marcas nos contactam
+
+# Preços dos destaques mostrados em /anunciar (texto livre; vazio = «Sob consulta»)
+SPONSOR_PRICE_HOME = os.environ.get("SPONSOR_PRICE_HOME", "")    # ex.: 15 € / semana
+SPONSOR_PRICE_STORE = os.environ.get("SPONSOR_PRICE_STORE", "")  # ex.: 8 € / semana
+SPONSOR_SLOTS = _int("SPONSOR_SLOTS", 3)  # destaques por página
+
+# Site estático (GitHub Pages): o robô corre no GitHub Actions e publica páginas já feitas.
+# Sem servidor, desligam-se as partes que precisam dele (seguir produtos, formulário de pedidos, contagens).
+STATIC_SITE = os.environ.get("STATIC_SITE", "0") == "1"

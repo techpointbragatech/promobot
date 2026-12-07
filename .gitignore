@@ -1,0 +1,10 @@
+.env
+data/
+__pycache__/
+.venv/
+venv/
+*.db*
+_site/
+.pytest_cache/
+.claude/
+logo-propostas/

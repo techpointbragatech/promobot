@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Seguir um produto · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1 class="h">Seguir um produto</h1>
+  <p>Cola o link de um produto de <b>qualquer loja online</b> (supermercado, eletrónica, etc.). O robô passa a verificá-lo em cada volta e o produto aparece nas promoções quando o preço cair.</p>
+  {% if erro %}<div class="box warn">{{ erro }}</div>{% endif %}
+  <form method="post" action="/seguir" class="follow">
+    <input type="url" name="url" required placeholder="https://www.loja.pt/produto/..." autocomplete="off">
+    <button class="btn" type="submit">Seguir preço</button>
+  </form>
+  <p class="muted small">Funciona com a maioria das lojas que publicam dados de produto estruturados. Só são lidas páginas públicas que a loja permite a robôs.</p>
+</section>
+{% endblock %}

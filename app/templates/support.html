@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Apoiar · {{ site_name }}{% endblock %}
+{% block page %}apoiar{% endblock %}
+{% block content %}
+<section class="install-hero">
+  <img src="/static/icon.svg" alt="" width="96" height="96">
+  <div>
+    <h1>☕ Apoia o {{ site_name }}</h1>
+    <p>O {{ site_name }} é grátis para toda a gente e queremos que continue assim. Mas o robô precisa de um servidor ligado dia e noite, de domínio e de manutenção sempre que uma loja muda o site. Se a app te ajudou a poupar, um pequeno apoio ajuda a mantê-la viva.</p>
+    {% if cfg.SUPPORT_URL or cfg.SUPPORT_MBWAY %}
+    <div class="support-ways">
+      {% if cfg.SUPPORT_URL %}<a class="btn big" href="{{ cfg.SUPPORT_URL }}" target="_blank" rel="noopener">☕ {{ cfg.SUPPORT_LABEL }}</a>{% endif %}
+      {% if cfg.SUPPORT_MBWAY %}
+      <div class="mbway">
+        <span class="mb-logo">MB WAY</span>
+        <div><b id="mbway-num">{{ cfg.SUPPORT_MBWAY }}</b><span class="small mb-hint">Envia o valor que quiseres</span></div>
+        <button type="button" class="btn small-btn ghost" id="copy-mbway">Copiar</button>
+      </div>
+      {% endif %}
+    </div>
+    <p class="hero-note small">Os apoios são voluntários, não dão acesso a nada de especial e não são reembolsáveis. O pagamento é feito na plataforma escolhida, que tem as suas próprias regras de privacidade — o {{ site_name }} não vê os teus dados de pagamento.</p>
+    {% else %}
+    <p class="hero-note">Os donativos vão estar disponíveis em breve. Entretanto, a melhor ajuda é gratuita 👇</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="ways-grid">
+  <div class="way"><span>💬</span><h2>Partilha com amigos e família</h2><p>Quanto mais gente usar, mais vale a pena manter o robô.</p>
+    <button type="button" class="btn small-btn" id="share-app">Partilhar o {{ site_name }}</button><span class="muted small" id="share-msg"></span></div>
+  <div class="way"><span>📲</span><h2>Instala a app</h2><p>Fica no ecrã principal do telemóvel, sempre à mão.</p><a class="btn small-btn ghost" href="/instalar">Como instalar</a></div>
+  {% if not cfg.STATIC_SITE %}<div class="way"><span>🔗</span><h2>Segue produtos de outras lojas</h2><p>Cada link que segues ajuda o robô a conhecer mais preços.</p><a class="btn small-btn ghost" href="/seguir">Seguir um produto</a></div>{% endif %}
+</section>
+
+<script>
+(function () {
+  const share = document.getElementById('share-app');
+  share.onclick = async () => {
+    const data = { title: '{{ site_name }}', text: 'Promoções verdadeiras nos supermercados, com histórico de preços:', url: location.origin + '/' };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(data.text + ' ' + data.url);
+      document.getElementById('share-msg').textContent = ' Link copiado!';
+    } catch (e) {}
+  };
+  const cp = document.getElementById('copy-mbway');
+  if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('mbway-num').textContent.replace(/\s/g, '')); cp.textContent = 'Copiado ✓'; } catch (e) {}
+  };
+})();
+</script>
+{% endblock %}

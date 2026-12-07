@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Favoritos · {{ site_name }}{% endblock %}
+{% block page %}favoritos{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>♥ Os meus favoritos</h1>
+  <p>Carrega no coração de qualquer produto para o guardares aqui. Ficam guardados neste aparelho, mesmo que feches a app, e o robô continua a vigiar o preço de cada um.</p>
+</section>
+
+<div class="fav-tools" id="fav-tools" hidden>
+  <label class="check"><input type="checkbox" id="only-deals"> Só os que estão em promoção</label>
+  <button type="button" class="btn ghost small-btn" id="share-favs">Passar para outro aparelho</button>
+  <span class="muted small" id="share-msg"></span>
+</div>
+
+<p class="count" id="fav-summary"></p>
+<div class="grid" id="fav-grid"></div>
+
+<div class="empty" id="fav-empty" hidden>
+  <h2>Ainda não tens favoritos</h2>
+  <p>Carrega no ♡ de um produto e ele aparece aqui. <a href="/">Ver promoções</a></p>
+</div>
+
+<script>
+(function () {
+  const grid = document.getElementById('fav-grid');
+  const empty = document.getElementById('fav-empty');
+  const tools = document.getElementById('fav-tools');
+  const summary = document.getElementById('fav-summary');
+  const onlyDeals = document.getElementById('only-deals');
+  const euro = v => v.toFixed(2).replace('.', ',') + ' €';
+
+  // importar favoritos de outro aparelho: /favoritos#importar=1,2,3
+  const m = location.hash.match(/importar=([\d,]+)/);
+  if (m) {
+    const favs = Fav.all();
+    m[1].split(',').filter(Boolean).forEach(id => { if (!(id in favs)) favs[id] = { price: null, at: Date.now() }; });
+    localStorage.setItem('promobot:favoritos', JSON.stringify(favs));
+    history.replaceState(null, '', location.pathname);
+  }
+
+  window.renderFavEmpty = function () {
+    const cards = grid.querySelectorAll('.card');
+    const visible = [...cards].filter(c => !c.hidden);
+    const deals = [...cards].filter(c => c.dataset.deal === '1').length;
+    empty.hidden = cards.length > 0;
+    tools.hidden = cards.length === 0;
+    summary.textContent = cards.length
+      ? `${cards.length} favorito${cards.length === 1 ? '' : 's'} · ${deals} em promoção agora` + (visible.length !== cards.length ? ` · a mostrar ${visible.length}` : '')
+      : '';
+  };
+
+  function annotate() {
+    const favs = Fav.all();
+    grid.querySelectorAll('.card').forEach(card => {
+      const saved = (favs[card.dataset.id] || {}).price;
+      const now = parseFloat(card.dataset.price);
+      const note = card.querySelector('.fav-note');
+      if (!note || !saved || !now || Math.abs(saved - now) < 0.005) return;
+      const diff = now - saved;
+      note.hidden = false;
+      note.className = 'fav-note ' + (diff < 0 ? 'down' : 'up');
+      note.textContent = (diff < 0 ? '⬇ Baixou ' : '⬆ Subiu ') + euro(Math.abs(diff)) + ' desde que guardaste';
+    });
+  }
+
+  function applyFilter() {
+    grid.querySelectorAll('.card').forEach(c => { c.hidden = onlyDeals.checked && c.dataset.deal !== '1'; });
+    renderFavEmpty();
+  }
+  onlyDeals.addEventListener('change', applyFilter);
+
+  document.getElementById('share-favs').addEventListener('click', async () => {
+    const link = location.origin + '/favoritos#importar=' + Fav.ids().join(',');
+    const msg = document.getElementById('share-msg');
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Os meus favoritos', url: link }); return; }
+      await navigator.clipboard.writeText(link);
+      msg.textContent = 'Link copiado! Abre-o no outro aparelho.';
+    } catch (e) {
+      msg.textContent = link;
+    }
+  });
+
+  const ids = Fav.ids();
+  if (!ids.length) { renderFavEmpty(); return; }
+  summary.textContent = 'A carregar…';
+  PB.load()
+    .then(d => {
+      PB.render(grid, ids.map(id => d.byId[id]).filter(Boolean));
+      annotate();
+      applyFilter();
+    })
+    .catch(() => { summary.textContent = 'Sem ligação. Tenta outra vez daqui a pouco.'; });
+})();
+</script>
+{% endblock %}

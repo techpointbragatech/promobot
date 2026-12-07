@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Carrinho · {{ site_name }}{% endblock %}
+{% block page %}carrinho{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🛒 O meu carrinho</h1>
+  <p>Junta aqui o que queres comprar. O carrinho fica guardado neste aparelho e os preços são atualizados pelo robô. Se misturares supermercados, avisamos-te.</p>
+  <p class="small">Na loja, <b>toca no ✓ de cada produto</b> quando o meteres no carrinho a sério.</p>
+</section>
+
+<div id="cart-root"><p class="muted">A carregar…</p></div>
+
+<div class="empty" id="cart-empty" hidden>
+  <h2>O carrinho está vazio</h2>
+  <p>Carrega em <b>🛒 Adicionar</b> em qualquer produto. <a href="/">Ver promoções</a></p>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById('cart-root');
+  const empty = document.getElementById('cart-empty');
+  const esc = Cart.esc;
+  const euro = v => (v || 0).toFixed(2).replace('.', ',') + ' €';
+  let products = {};
+
+  function render() {
+    const cart = Cart.all();
+    const ids = Object.keys(cart);
+    if (!ids.length) { root.innerHTML = ''; empty.hidden = false; return; }
+    empty.hidden = true;
+
+    // agrupar por supermercado
+    const groups = {};
+    ids.forEach(id => {
+      const p = products[id];
+      const it = cart[id];
+      const store = p ? p.store : it.store;
+      (groups[store] = groups[store] || { label: p ? p.store_label : it.storeLabel, rows: [] }).rows.push({ id, it, p });
+    });
+    const stores = Object.keys(groups);
+    // os já apanhados vão para o fundo de cada loja
+    stores.forEach(s => groups[s].rows.sort((a, b) => (a.it.got ? 1 : 0) - (b.it.got ? 1 : 0)));
+    const gotN = ids.filter(id => cart[id].got).length;
+    const pct = Math.round(gotN / ids.length * 100);
+
+    let html = `<div class="shop-bar${gotN === ids.length ? ' done' : ''}">
+      <div class="shop-top">
+        <div class="shop-txt">${gotN === ids.length ? '🎉 <b>Tudo no carrinho!</b>' : `<b>${gotN} de ${ids.length}</b> produto${ids.length === 1 ? '' : 's'} já no carrinho`}</div>
+        <button type="button" class="btn shop-mode${shopping ? ' on' : ''}" id="shop-mode" aria-pressed="${shopping}">${shopping ? '🛍️ Modo compras ligado' : '🛍️ Modo compras'}</button>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length}" aria-valuenow="${gotN}"><span style="width:${pct}%"></span></div>
+      ${shopping ? '<div class="muted small">O ecrã fica ligado enquanto fazes as compras. Toca em cada produto quando o puseres no carrinho.</div>' : ''}
+      ${gotN ? `<div class="shop-actions"><button type="button" class="linkbtn" id="reset-got">Desmarcar tudo</button>
+        <button type="button" class="linkbtn" id="remove-got">Tirar da lista os que já apanhei</button></div>` : ''}
+    </div>`;
+    if (stores.length > 1) {
+      html += `<div class="cart-warn"><span class="big">⚠️</span><div><b>O teu carrinho tem produtos de ${stores.length} supermercados diferentes</b>
+        (${stores.map(s => esc(groups[s].label)).join(', ')}). Para comprar tudo vais ter de ir a ${stores.length} lojas.
+        Abaixo tens a lista separada por supermercado, com o total de cada um.</div></div>`;
+    }
+
+    let total = 0, saved = 0, units = 0;
+    stores.forEach(store => {
+      const g = groups[store];
+      let sub = 0;
+      const rows = g.rows.map(({ id, it, p }) => {
+        const price = p ? p.price : it.price;
+        const line = price * it.qty;
+        sub += line; units += it.qty;
+        if (p && p.old_price) saved += (p.old_price - p.price) * it.qty;
+        const changed = p && it.price && Math.abs(p.price - it.price) >= 0.005;
+        return `<div class="cart-row${it.got ? ' got' : ''}" data-row="${id}">
+          <button type="button" class="got-btn" data-got="${id}" aria-pressed="${!!it.got}" aria-label="${it.got ? 'Já está no carrinho (tocar para desmarcar)' : 'Marcar como já no carrinho'}">✓</button>
+          ${p && p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span></span>'}
+          <div><div class="nm"><a href="/produto/${id}">${esc(p ? p.name : it.name)}</a></div>
+            <div class="meta">${euro(price)} / un.${p && p.unit_price ? ' · ' + esc(p.unit_price) : ''}
+            ${changed ? ` · <span class="chg">${p.price < it.price ? '⬇ baixou' : '⬆ subiu'} desde que adicionaste</span>` : ''}
+            ${p ? '' : ' · <span class="chg">já não está no site</span>'}</div></div>
+          <div class="qty" aria-label="Quantidade">
+            <button type="button" data-q="${id}" data-d="-1" aria-label="Menos">−</button><span>${it.qty}</span><button type="button" data-q="${id}" data-d="1" aria-label="Mais">+</button>
+          </div>
+          <div class="line-total">${euro(line)}${p && p.old_price ? `<s>${euro(p.old_price * it.qty)}</s>` : ''}</div>
+        </div>`;
+      }).join('');
+      total += sub;
+      const gG = g.rows.filter(r => r.it.got).length;
+      html += `<section class="cart-store">
+        <header class="cart-store-head"><h2><span class="dot dot-${esc(store)}"></span>${esc(g.label)}</h2>
+          <span class="muted small">${gG ? `<span class="got-n${gG === g.rows.length ? ' all' : ''}">${gG}/${g.rows.length} ✓</span>` : `${g.rows.length} produto${g.rows.length === 1 ? '' : 's'}`}</span><span class="sub">${euro(sub)}</span></header>
+        ${rows}</section>`;
+    });
+
+    html += `<div class="cart-summary">
+      ${stores.length > 1 ? stores.map(s => `<div class="row2"><span>${esc(groups[s].label)}</span><span>${euro(groups[s].rows.reduce((a, r) => a + (r.p ? r.p.price : r.it.price) * r.it.qty, 0))}</span></div>`).join('') : ''}
+      ${saved > 0.004 ? `<div class="row2 save"><span>Estás a poupar com promoções</span><span>−${euro(saved)}</span></div>` : ''}
+      <div class="row2 tot"><span>Total (${units} artigo${units === 1 ? '' : 's'})</span><span>${euro(total)}</span></div>
+      <div class="muted small">Preços indicativos, lidos pelo robô. Confirma sempre na loja.</div>
+      <div class="cart-actions">
+        <button type="button" class="btn" id="share-list">📋 Partilhar lista de compras</button>
+        <button type="button" class="btn ghost" id="clear-cart">Esvaziar carrinho</button>
+      </div>
+      <span class="muted small" id="share-msg"></span>
+    </div>`;
+    root.innerHTML = html;
+
+    document.getElementById('shop-mode').onclick = () => setShopping(!shopping);
+    const rg = document.getElementById('reset-got');
+    if (rg) rg.onclick = () => { Cart.resetGot(); render(); };
+    const rm = document.getElementById('remove-got');
+    if (rm) rm.onclick = () => { if (confirm('Tirar da lista os ' + gotN + ' produtos já apanhados?')) { Cart.removeGot(); render(); } };
+    document.getElementById('clear-cart').onclick = () => { if (confirm('Esvaziar o carrinho?')) { Cart.clear(); render(); } };
+    document.getElementById('share-list').onclick = async () => {
+      const txt = ['🛒 Lista de compras (PromoBot)'].concat(...stores.map(s => ['', '— ' + groups[s].label + ' —']
+        .concat(groups[s].rows.map(r => `${r.it.got ? '✅' : '⬜'} ${r.it.qty}× ${r.p ? r.p.name : r.it.name} — ${euro((r.p ? r.p.price : r.it.price) * r.it.qty)}`))))
+        .concat(['', 'Total: ' + euro(total)]).join('\n');
+      const msg = document.getElementById('share-msg');
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Lista de compras', text: txt }); return; }
+        await navigator.clipboard.writeText(txt); msg.textContent = 'Lista copiada! Cola no WhatsApp, nas Notas, etc.';
+      } catch (e) { msg.textContent = 'Não foi possível partilhar.'; }
+    };
+  }
+
+  // modo compras: mantém o ecrã ligado (Wake Lock), quando o aparelho deixa
+  let shopping = false, lock = null;
+  async function grabLock() {
+    try { if (shopping && 'wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; }
+  }
+  function setShopping(on) {
+    shopping = on;
+    document.body.classList.toggle('shopping', on);
+    if (on) grabLock(); else if (lock) { lock.release().catch(() => {}); lock = null; }
+    render();
+  }
+  document.addEventListener('visibilitychange', grabLock);
+
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-q]');
+    if (b) {
+      const it = Cart.all()[b.dataset.q];
+      if (it) { Cart.setQty(b.dataset.q, it.qty + parseInt(b.dataset.d, 10)); render(); }
+      return;
+    }
+    // tocar no ✓ (ou em qualquer sítio da linha, fora do link) marca/desmarca
+    if (e.target.closest('a')) return;
+    const g = e.target.closest('[data-got]') || e.target.closest('[data-row]');
+    if (!g) return;
+    const id = g.dataset.got || g.dataset.row;
+    const now = Cart.toggleGot(id);
+    if (navigator.vibrate) navigator.vibrate(now ? 15 : [8, 40, 8]);
+    render();
+  });
+
+  const ids = Cart.ids();
+  if (!ids.length) { render(); return; }
+  PB.load()
+    .then(d => {
+      // nomes como na API antiga, para o resto do carrinho não mudar
+      ids.forEach(id => { const p = d.byId[id]; if (p) products[id] = { id: p.id, store: p.s, store_label: PB.label(p.s), name: p.n,
+        image: p.img, unit_price: p.u, price: p.p, old_price: p.op }; });
+      render();
+    })
+    .catch(() => render());
+})();
+</script>
+{% endblock %}

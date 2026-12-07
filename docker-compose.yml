@@ -1,0 +1,31 @@
+services:
+  promobot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    ports:
+      - "8000:8000"
+    # registos técnicos com tamanho limitado (a Política de privacidade fala em até 30 dias)
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  # HTTPS automático com o teu domínio (edita o Caddyfile)
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - promobot
+
+volumes:
+  caddy_data:
