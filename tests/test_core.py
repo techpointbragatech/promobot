@@ -143,13 +143,12 @@ def test_site_pages():
                            ("/instalar", "Adicionar ao ecrã principal")]:
             page = client.get(path)
             assert page.status_code == 200 and text in page.text, path
-            assert "Desenvolvido por" in page.text and "<b>TechPoint</b>" in page.text
-            assert 'href="https://www.instagram.com/techpointbraga/"' in page.text and ">techpointbraga.pt</a>" in page.text
+            assert "Desenvolvido por" not in page.text and "TechPoint" not in page.text
             assert "livroreclamacoes" not in page.text
         terms_txt = client.get("/termos").text
         assert '<link rel="canonical" href="https://promobot.store/termos">' in terms_txt
         assert 'content="https://promobot.store/static/og.png"' in terms_txt
-        assert "mantido por <b>PromoBot</b>" in terms_txt and "desenvolvida pela TechPoint" in terms_txt
+        assert "mantido por <b>PromoBot</b>" in terms_txt and "TechPoint" not in terms_txt
         assert 'href="mailto:promobot011@gmail.com"' in client.get("/privacidade").text
         assert "mailto:promobot011@gmail.com" in client.get("/anunciar").text
         assert client.get("/manifest.webmanifest").status_code == 200

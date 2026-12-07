@@ -125,9 +125,9 @@ O site já inclui:
 - **Termos de utilização** (`/termos`);
 - **Privacidade e cookies** (`/privacidade`);
 - **Descarregar a app** (`/instalar`);
-- rodapé com links para as páginas legais e o crédito **«Desenvolvido por TechPoint»**.
+- rodapé com links para as páginas legais e o email de contacto.
 
-O site é mantido pelo **PromoBot**, que é o responsável pelos dados. A **TechPoint** aparece apenas como quem desenvolveu a app («Desenvolvido por TechPoint» no rodapé). Isto configura-se no `.env`:
+O site é mantido pelo **PromoBot**, que é o responsável pelos dados. Isto configura-se no `.env`:
 
 ```
 OWNER_NAME=PromoBot          # responsável pelo site
@@ -135,9 +135,6 @@ OWNER_URL=                   # página de contactos do responsável (opcional)
 OWNER_NIF=
 OWNER_ADDRESS=
 CONTACT_EMAIL=promobot011@gmail.com   # email do PromoBot
-DEVELOPER_NAME=TechPoint     # crédito «Desenvolvido por» no rodapé
-DEVELOPER_URL=https://techpointbraga.pt/                 # site, mostrado à frente do nome
-DEVELOPER_INSTAGRAM=https://www.instagram.com/techpointbraga/  # o nome TechPoint leva ao Instagram
 ```
 
 O RGPD exige uma forma de contacto para pedidos de privacidade. Se não houver email, convém indicar em `OWNER_URL` uma página com contactos.

@@ -52,9 +52,9 @@ OWNER_NIF = os.environ.get("OWNER_NIF", "")
 OWNER_ADDRESS = os.environ.get("OWNER_ADDRESS", "")
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "promobot011@gmail.com")  # email de contacto do PromoBot
 # Quem desenvolveu a app (crédito no rodapé)
-DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "TechPoint")
-DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "https://techpointbraga.pt/")  # site da TechPoint (aparece à frente do nome)
-DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "https://www.instagram.com/techpointbraga/")
+DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "")
+DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "")
+DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "")
 LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "6 de dezembro de 2026")
 
 # Apoiar o PromoBot (donativos). Os botões só aparecem se estiverem preenchidos.
