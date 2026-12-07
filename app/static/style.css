@@ -41,8 +41,9 @@ a{color:var(--brand-2)}
 .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 10px 24px rgba(0,0,0,.08)}
 .card-link{position:absolute;inset:0;z-index:2}
 .card.sus{opacity:.86}
-.thumb{position:relative;aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
-.thumb img{max-width:82%;max-height:82%;object-fit:contain}
+.thumb{position:relative;aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);overflow:hidden}
+/* a imagem fica sempre dentro do quadrado, centrada, mesmo que seja muito alta (ex.: garrafas) */
+.thumb img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain;object-position:center}
 .pct{position:absolute;top:10px;left:10px;background:var(--hot);color:#fff;font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}
 .pct.inline{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
 .store{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 7px;border-radius:6px;background:#eef1ee;color:#38423d}
