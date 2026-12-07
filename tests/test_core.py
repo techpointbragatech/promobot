@@ -321,6 +321,11 @@ def test_static_build(tmp_path, monkeypatch):
     assert "mailto:promobot011@gmail.com?subject=" in anunciar and "req-form" not in anunciar
     assert "GitHub Pages" in (site / "privacidade/index.html").read_text()
     assert "Página não encontrada" in (site / "404.html").read_text()
+    # AdSense: código no cabeçalho, ads.txt na raiz e privacidade a explicar os anúncios
+    assert (site / "ads.txt").read_text() == "google.com, pub-6729579815744529, DIRECT, f08c47fec0942fa0\n"
+    assert "adsbygoogle.js?client=ca-pub-6729579815744529" in home
+    priv = (site / "privacidade/index.html").read_text()
+    assert "Google Ireland" in priv and "não usa cookies, nem próprios nem de terceiros" not in priv
 
 
 def test_unit_value_and_matching():

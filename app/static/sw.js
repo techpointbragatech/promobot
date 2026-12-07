@@ -1,5 +1,5 @@
 // Service worker mínimo: permite instalar a app no telemóvel e mostra a última versão vista se estiver offline.
-const CACHE = 'promobot-v22';
+const CACHE = 'promobot-v23';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/static/style.css?v=23', '/static/icon.svg'])));
   self.skipWaiting();
@@ -11,7 +11,7 @@ self.addEventListener('activate', e => e.waitUntil(
     .then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(r => {

@@ -58,7 +58,10 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "promobot011@gmail.com")  # emai
 DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "")
 DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "")
 DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "")
-LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "6 de dezembro de 2026")
+LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "7 de dezembro de 2026")
+# Google AdSense (anúncios). Vazio = sem anúncios. O aviso de consentimento (RGPD) é o do
+# próprio Google, configurado no AdSense em «Privacidade e mensagens».
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "ca-pub-6729579815744529")
 
 # Apoiar o PromoBot (donativos). Os botões só aparecem se estiverem preenchidos.
 SUPPORT_URL = os.environ.get("SUPPORT_URL", "")  # ex.: https://ko-fi.com/promobot ou https://buymeacoffee.com/promobot
