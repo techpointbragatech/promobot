@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import hmac
 
-from . import config, crawler, db, sponsors
+from . import compare, config, crawler, db, sponsors
 from .repo import normalize
 from .charts import price_chart_svg
 from .stores import STORES, label
@@ -217,6 +217,9 @@ def all_products_json():
         for k, col in (("img", "image"), ("u", "unit_price"), ("op", "old_price")):
             if r[col]:
                 o[k] = r[col]
+        uv = compare.unit_value(r["unit_price"])
+        if uv:
+            o["uv"], o["uu"] = uv  # preço por kg / L / un, para comparar na lista de compras
         if r["is_deal"]:
             o["d"] = 1
             o["pct"] = round(r["discount_pct"] or 0)
@@ -253,15 +256,27 @@ def product(request: Request, pid: int):
     if not p:
         raise HTTPException(404, "Produto não encontrado")
     history = conn.execute("SELECT ts, price, old_price FROM prices WHERE product_id=? ORDER BY ts", (pid,)).fetchall()
+    # o produto mais parecido em cada outra loja, para comparar preços (e preço por kg/L)
+    sim = compare.matcher(conn).similar(pid)
     others = []
-    if p["sku"] or p["name"]:
-        others = conn.execute(
-            "SELECT * FROM products WHERE id!=? AND store!=? AND name LIKE ? ORDER BY price LIMIT 6",
-            (pid, p["store"], "%" + " ".join(p["name"].split()[:3]) + "%"),
-        ).fetchall()
+    if sim:
+        rows = {r["id"]: r for r in conn.execute(
+            f"SELECT * FROM products WHERE id IN ({','.join('?' * len(sim))})", [i for i, _ in sim])}
+        others = [rows[i] for i, _ in sim if i in rows]
+    me_uv = compare.unit_value(p["unit_price"])
+    compare_rows = []
+    for r in [p, *others]:
+        uv = compare.unit_value(r["unit_price"])
+        compare_rows.append({"p": r, "me": r["id"] == p["id"], "uv": uv})
+    same_unit = [c for c in compare_rows if c["uv"] and me_uv and c["uv"][1] == me_uv[1]]
+    by_unit = len(same_unit) == len(compare_rows)
+    key = (lambda c: c["uv"][0]) if by_unit else (lambda c: c["p"]["price"])
+    compare_rows.sort(key=key)
+    if len(compare_rows) > 1:
+        compare_rows[0]["best"] = True
     return templates.TemplateResponse(request, "product.html", {
         "p": p, "history": history, "chart": price_chart_svg([(h["ts"], h["price"]) for h in history]),
-        "others": others, "stats": site_stats(),
+        "others": others, "compare": compare_rows if others else [], "by_unit": by_unit, "stats": site_stats(),
     })
 
 
@@ -333,6 +348,33 @@ def follow(request: Request, url: str = Form(...)):
         log.exception("erro a seguir %s", url)
         return RedirectResponse("/seguir?erro=Não+consegui+ler+esse+link.", status_code=303)
     return RedirectResponse(f"/produto/{pid}", status_code=303)
+
+
+@app.get("/lista", response_class=HTMLResponse)
+def shopping_list(request: Request):
+    # a comparação é feita no browser, com /dados/produtos.json
+    return templates.TemplateResponse(request, "lista.html", {"stats": site_stats()})
+
+
+@app.get("/ajustes", response_class=HTMLResponse)
+def settings(request: Request):
+    return templates.TemplateResponse(request, "ajustes.html", {"stats": site_stats()})
+
+
+@app.get("/melhores", response_class=HTMLResponse)
+def best_deals(request: Request):
+    """Top 20: maiores descontos verdadeiros, no máximo 5 por loja, para ninguém ter de procurar."""
+    rows = db.get().execute(
+        """SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 15
+           ORDER BY lowest_ever DESC, discount_pct DESC LIMIT 400""").fetchall()
+    per, out = defaultdict(int), []
+    for r in sorted(rows, key=lambda r: -(r["discount_pct"] or 0)):
+        if per[r["store"]] < 5:
+            per[r["store"]] += 1
+            out.append(r)
+        if len(out) == 20:
+            break
+    return templates.TemplateResponse(request, "melhores.html", {"products": out, "stats": site_stats()})
 
 
 @app.get("/sobre", response_class=HTMLResponse)

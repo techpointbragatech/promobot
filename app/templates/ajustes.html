@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Ajustes · {{ site_name }}{% endblock %}
+{% block page %}ajustes{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>⚙️ Ajustes</h1>
+  <p>Fica tudo guardado só neste aparelho. Não precisas de conta.</p>
+</section>
+
+<section class="panel narrow">
+  <h2>🏪 As minhas lojas</h2>
+  <p class="muted small">Escolhe os supermercados que tens perto de casa. As promoções das outras lojas deixam de aparecer. Sem nenhuma escolhida, aparecem todas.</p>
+  <div class="store-picks" id="store-picks">
+    {% for key, mod in stores.items() %}
+    <label class="pick"><input type="checkbox" value="{{ key }}"> <span class="store store-{{ key }}">{{ mod.LABEL }}</span></label>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel narrow">
+  <h2>🔠 Letra maior</h2>
+  <label class="pick big-pick"><input type="checkbox" id="big-font"> Usar letra maior e botões maiores</label>
+</section>
+
+<section class="panel narrow">
+  <h2>🔔 Avisos dos favoritos</h2>
+  <p class="muted small">Quando um produto dos teus <a href="/favoritos">favoritos</a> entrar em promoção, avisamos-te. Com a app instalada no Android, o aviso chega mesmo com a app fechada. No iPhone, chega quando abres a app.</p>
+  <button type="button" class="btn" id="alerts-on">🔔 Ativar avisos</button>
+  <p class="small" id="alerts-msg"></p>
+</section>
+
+<script>
+(function () {
+  const picks = [...document.querySelectorAll('#store-picks input')];
+  const chosen = Prefs.stores();
+  picks.forEach(i => { i.checked = chosen.includes(i.value); });
+  document.getElementById('store-picks').addEventListener('change', () => {
+    Prefs.setStores(picks.filter(i => i.checked).map(i => i.value));
+  });
+  const big = document.getElementById('big-font');
+  big.checked = Prefs.big();
+  big.addEventListener('change', () => Prefs.setBig(big.checked));
+
+  const btn = document.getElementById('alerts-on'), msg = document.getElementById('alerts-msg');
+  function show() {
+    if (!Alerts.supported()) { btn.hidden = true; msg.textContent = 'Este browser não permite avisos. Vais ver um aviso no topo do site quando um favorito estiver em promoção.'; return; }
+    if (Alerts.on()) { btn.hidden = true; msg.textContent = '✅ Avisos ativos neste aparelho.'; }
+    else if (Notification.permission === 'denied') { btn.hidden = true; msg.textContent = 'Os avisos estão bloqueados nas definições do browser para este site.'; }
+  }
+  btn.addEventListener('click', async () => {
+    const r = await Alerts.enable();
+    if (r !== 'granted') msg.textContent = 'Sem autorização para avisos. Vais ver o aviso no topo do site.';
+    show();
+  });
+  show();
+})();
+</script>
+{% endblock %}

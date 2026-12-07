@@ -3,6 +3,10 @@
 <section class="hero">
   <h1>Promoções verdadeiras nos supermercados</h1>
   <p>O robô percorre as lojas várias vezes por dia, guarda o histórico de cada preço e avisa quando um desconto é real — ou quando o «preço antigo» nunca existiu.</p>
+  <div class="quick">
+    <a class="btn" href="/melhores">⭐ Top 20 de hoje</a>
+    <a class="btn ghost-green" href="/lista">📝 Onde fica mais barata a minha lista?</a>
+  </div>
 </section>
 
 {% include "_store_tabs.html" %}
@@ -12,7 +16,7 @@
 <div id="default-view">
 {% if sections %}
   {% for sec in sections %}
-  <section class="store-section">
+  <section class="store-section" data-store="{{ sec.key }}">
     <header class="sec-head">
       <h2><span class="dot dot-{{ sec.key }}"></span>{{ sec.label }}</h2>
       <span class="muted small">{{ sec.total }} promoç{{ 'ão' if sec.total == 1 else 'ões' }}</span>

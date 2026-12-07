@@ -53,6 +53,10 @@ def test_store_parsers():
     [c] = continente.parse_listing(CONT_TILE, "https://www.continente.pt/supermercado/")
     assert (c.price, c.old_price, c.brand, c.unit_price) == (5.0, 5.46, "Gresso", "0,86€/lt")
     assert c.category == "Supermercado › Leites"
+    [c2] = continente.parse_listing(CONT_TILE.replace("5<span", "2<span").replace(",00&euro;", ",99&euro;")
+                                    .replace('"price":5.0', '"price":2.99'), "https://www.continente.pt/x/")
+    assert c2.price == 2.99  # cêntimos num <span> à parte não se podem perder
+    assert parse_price("2 ,99 €") == 2.99 and parse_price("1.299,99 €") == 1299.99
     [a] = auchan.parse_listing(AUCHAN_TILE, "https://www.auchan.pt/pt/alimentacao/")
     assert (a.price, a.old_price, a.sku) == (0.85, 0.99, "3998562")
     assert a.unit_price == "0,85 €/Lt"
@@ -317,3 +321,41 @@ def test_static_build(tmp_path, monkeypatch):
     assert "mailto:promobot011@gmail.com?subject=" in anunciar and "req-form" not in anunciar
     assert "GitHub Pages" in (site / "privacidade/index.html").read_text()
     assert "Página não encontrada" in (site / "404.html").read_text()
+
+
+def test_unit_value_and_matching():
+    from app.compare import Matcher, tokens, unit_value
+    assert unit_value("5,32 €/Kg") == (5.32, "kg")
+    assert unit_value("kg = 11,98 €") == (11.98, "kg")
+    assert unit_value("1 L = 0,40 €") == (0.4, "L")
+    assert unit_value("100 g = 1,20 €") == (12.0, "kg")
+    assert unit_value("5,98€/un") == (5.98, "un")
+    assert unit_value("Vendido ao kg") is None
+    assert "330ml" in tokens("Ice tea manga 0.33l") and "1000g" in tokens("Arroz 1 kg")
+    rows = [
+        {"id": 1, "store": "auchan", "name": "Leite UHT meio gordo Mimosa 1l", "brand": None, "price": 0.95},
+        {"id": 2, "store": "continente", "name": "Leite UHT Meio Gordo Mimosa", "brand": None, "price": 0.99},
+        {"id": 3, "store": "lidl", "name": "Detergente roupa", "brand": None, "price": 5.0},
+        {"id": 4, "store": "pingodoce", "name": "Leite UHT meio gordo Mimosa 200ml", "brand": None, "price": 0.5},
+    ]
+    sim = Matcher(rows).similar(1)
+    assert [i for i, _ in sim] == [2]  # o de 200 ml é outro tamanho; o detergente não tem nada a ver
+
+
+def test_new_pages_and_compare():
+    from fastapi.testclient import TestClient
+
+    from app import main
+    conn = db.connect(":memory:")
+    db.set_connection(conn)
+    a = repo.upsert(ProductItem(store="auchan", url="https://www.auchan.pt/a.html", name="Azeite Gallo Virgem Extra 750ml",
+                                price=6.0, unit_price="8,00 €/L"))
+    b = repo.upsert(ProductItem(store="pingodoce", url="https://www.pingodoce.pt/b.html", name="Azeite Virgem Extra Gallo 750ml",
+                                price=5.5, unit_price="7,33 €/L"))
+    with TestClient(main.app) as client:
+        page = client.get(f"/produto/{a}").text
+        assert "Comparar noutras lojas" in page and f'href="/produto/{b}"' in page and "Mais barato" in page
+        for path in ("/lista", "/ajustes", "/melhores"):
+            assert client.get(path).status_code == 200, path
+        p = {x["id"]: x for x in client.get("/dados/produtos.json").json()["produtos"]}
+        assert (p[a]["uv"], p[a]["uu"]) == (8.0, "L")

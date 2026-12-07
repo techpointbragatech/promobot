@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Lista de compras · onde fica mais barato · {{ site_name }}{% endblock %}
+{% block page %}lista{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>📝 Lista de compras</h1>
+  <p>Escreve o que precisas, um produto por linha. O {{ site_name }} diz-te em que supermercado fica mais barato.</p>
+</section>
+<section class="panel narrow">
+  <label for="lista-txt" class="sr-only">A tua lista</label>
+  <textarea id="lista-txt" class="lista-txt" rows="7" placeholder="leite meio gordo&#10;arroz agulha&#10;ovos&#10;bananas&#10;detergente roupa"></textarea>
+  <div class="lista-actions">
+    <button type="button" class="btn big" id="lista-go">🔍 Ver onde fica mais barato</button>
+    <a class="small" href="/ajustes">⚙️ Escolher as minhas lojas</a>
+  </div>
+  <p class="muted small">A lista fica guardada só neste aparelho.</p>
+</section>
+<div id="lista-out" class="lista-out" aria-live="polite"></div>
+<script src="/static/lista.js?v=1"></script>
+{% endblock %}

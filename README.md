@@ -12,9 +12,9 @@ Um robô que vigia os preços dos supermercados portugueses e mostra a toda a ge
   | Auchan | Categorias completas, com paginação |
   | Lidl | Campanhas semanais (Promoções da semana, Ofertas Lidl Plus, etc.) |
   | Aldi | Oportunidades da semana |
-  | Continente | Bloqueia robôs (HTTP 403). O robô tenta, e desiste logo se continuar bloqueado |
+  | Continente | 1.ª página de cada (sub)categoria (o robots.txt proíbe a paginação) |
 
-  Mercadona, Intermarché e El Corte Inglés também bloqueiam robôs, por isso não estão incluídos.
+  Intermarché e El Corte Inglés bloqueiam robôs (HTTP 403) e a Mercadona e o Minipreço não respondem, por isso não estão incluídos.
 - **Guarda o histórico de preços** de cada produto.
 - **Deteta promoções**:
   - quando a loja mostra um preço riscado com desconto ≥ 10%;
@@ -26,6 +26,11 @@ Um robô que vigia os preços dos supermercados portugueses e mostra a toda a ge
   - pesquisa sem acentos;
   - gráfico do histórico de cada produto.
 - **Canal de Telegram (opcional)**: publica automaticamente as melhores promoções.
+- **Compara o mesmo produto entre lojas**, com o preço por kg / litro / unidade, na página de cada produto.
+- **Lista de compras** (`/lista`): escreves o que precisas e vês em que supermercado fica mais barato.
+- **Top 20 de hoje** (`/melhores`): as maiores promoções verdadeiras, sem procurar.
+- **Ajustes** (`/ajustes`): «as minhas lojas» (esconde as outras), letra maior e avisos quando um favorito
+  entra em promoção (notificação do telemóvel; no Android com a app instalada, mesmo com a app fechada).
 - **API JSON**: `/api/promocoes`, `/api/produto/{id}` e `/api/estado`.
 
 ## Experimentar no teu computador
@@ -55,7 +60,7 @@ O PromoBot está publicado em **https://promobot.store** sem servidor e sem cust
 No site estático não há «Seguir um produto», nem formulário de pedidos (passa a email), nem contagem de visualizações
 dos destaques — essas partes precisam do servidor descrito abaixo.
 
-**DNS na Amen** (para `promobot.store`): registos **A** de `@` para `185.199.108.153`, `185.199.109.153`,
+**DNS na Dominios.pt** (para `promobot.store`): registos **A** de `@` para `185.199.108.153`, `185.199.109.153`,
 `185.199.110.153` e `185.199.111.153`, e um **CNAME** de `www` para `techpointbragatech.github.io`.
 
 ## Pôr online, sempre a trabalhar (alternativa com servidor)

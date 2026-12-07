@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ p.name }} · {{ site_name }}{% endblock %}
+{% block page %}produto{% endblock %}
 {% block content %}
 <a href="javascript:history.back()" class="back">← Voltar</a>
 <div class="detail">
@@ -46,10 +47,20 @@
   {% if history|length > 1 %}{{ chart|safe }}{% else %}<p class="muted">O histórico começa hoje: o gráfico aparece assim que o robô voltar a ver este produto.</p>{% endif %}
 </section>
 
-{% if others %}
+{% if compare %}
 <section class="panel">
-  <h2>Semelhantes noutras lojas</h2>
-  <div class="grid small">{% for p in others %}{% include "_card.html" %}{% endfor %}</div>
+  <h2>Comparar noutras lojas</h2>
+  <p class="muted small">O produto mais parecido em cada supermercado{% if by_unit %}, do mais barato ao mais caro pelo preço por {{ compare[0].uv[1] }}{% endif %}. Confirma o tamanho: às vezes as embalagens são diferentes.</p>
+  <div class="cmp">
+  {% for c in compare %}
+    <a class="cmp-row{% if c.me %} me{% endif %}{% if c.best %} best{% endif %}" href="/produto/{{ c.p.id }}">
+      <span class="store store-{{ c.p.store }}">{{ store_label(c.p.store) }}</span>
+      <span class="cmp-name">{{ c.p.name }}{% if c.me %} <small>(este)</small>{% endif %}</span>
+      <span class="cmp-price"><b>{{ c.p.price|euro }}</b>{% if c.uv %}<small>{{ c.uv[0]|euro }}/{{ c.uv[1] }}</small>{% endif %}</span>
+      {% if c.best %}<span class="tag good">💰 Mais barato</span>{% elif c.p.is_deal %}<span class="tag good">-{{ c.p.discount_pct|round|int }}%</span>{% endif %}
+    </a>
+  {% endfor %}
+  </div>
 </section>
 {% endif %}
 {% endblock %}

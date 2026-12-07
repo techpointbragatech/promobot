@@ -115,6 +115,17 @@ def _migrate(conn: sqlite3.Connection) -> None:
     for name, ddl in (("old_label", "TEXT"), ("search_text", "TEXT"), ("promo_note", "TEXT")):
         if name not in cols:
             conn.execute(f"ALTER TABLE products ADD COLUMN {name} {ddl}")
+    conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+    # Até 12/2026 os cêntimos do Continente perdiam-se («2,99» lido como 2): apaga esses preços do histórico,
+    # para não aparecerem descontos falsos. Corre uma só vez.
+    has_prices = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prices'").fetchone()
+    if has_prices and not conn.execute("SELECT 1 FROM meta WHERE key='fix_continente_cents'").fetchone():
+        ids = "SELECT id FROM products WHERE store='continente'"
+        conn.execute(f"DELETE FROM prices WHERE product_id IN ({ids}) AND price = CAST(price AS INTEGER)")
+        conn.execute("""UPDATE products SET price=NULL, old_price=NULL, is_deal=0, discount_pct=NULL, median30=NULL,
+                        min30=NULL, suspicious=0, lowest_ever=0, deal_since=NULL
+                        WHERE store='continente' AND price = CAST(price AS INTEGER)""")
+        conn.execute("INSERT INTO meta VALUES ('fix_continente_cents', datetime('now'))")
     conn.commit()
 
 

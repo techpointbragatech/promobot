@@ -386,3 +386,57 @@ body.shopping .cart-row{grid-template-columns:48px 56px 1fr auto auto}
 #o-que-e,#pedido{scroll-margin-top:110px}
 .center{text-align:center;margin:18px 0}
 .hero .dot{display:inline-block;vertical-align:middle;width:16px;height:16px}
+
+/* ---- comparar noutras lojas (página do produto) ---- */
+.cmp{display:grid;gap:8px}
+.cmp-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:#fff}
+.cmp-row:hover{border-color:var(--brand-2)}
+.cmp-row.me{background:#f6f7f4}
+.cmp-row.best{border-color:var(--brand-2);box-shadow:0 0 0 1px var(--brand-2) inset}
+.cmp-name{min-width:0;overflow-wrap:anywhere}
+.cmp-price,.li-price{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.cmp-price small,.li-price small{color:var(--muted);font-size:12px}
+@media (max-width:720px){.cmp-row{grid-template-columns:auto 1fr auto}.cmp-row .tag{grid-column:2/4;justify-self:start}}
+
+/* ---- lista de compras ---- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lista-txt{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.lista-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn.big{padding:14px 22px;font-size:16px}
+.lista-out{max-width:760px}
+.lista-win{font-size:16px}
+.lista-totais{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.lt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.lt b{font-size:18px}.lt small{color:var(--muted)}
+.lt.win{border-color:var(--brand-2);box-shadow:0 0 0 1px var(--brand-2) inset}
+.lista-items{display:grid;gap:12px}
+.li{background:#fff;border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.li h3{margin:0 0 8px;font-size:15px;text-transform:capitalize}
+.li-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.li-row.best .li-price b{color:var(--brand-2)}
+.li-row.best .li-price b::before{content:"💰 "}
+.li-name{min-width:0;overflow-wrap:anywhere;font-size:14px}
+
+/* ---- ajustes ---- */
+.store-picks{display:flex;flex-wrap:wrap;gap:10px}
+.pick{display:flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.pick input{width:20px;height:20px;accent-color:var(--brand-2)}
+.big-pick{font-weight:600}
+
+/* ---- aviso de favoritos em promoção ---- */
+.fav-alert{display:block;margin:12px 0;padding:12px 14px;border-radius:10px;background:#fff3cd;color:#5c4400;text-decoration:none;border:1px solid #ffe08a}
+
+/* ---- atalhos na página inicial ---- */
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.quick .btn{padding:10px 16px}
+
+/* ---- letra maior (Ajustes) ---- */
+html.big body{font-size:18px}
+html.big .card h3{font-size:17px}
+html.big .card .now,html.big .prices .now{font-size:22px}
+html.big .nav a{font-size:16px}
+html.big .btn{font-size:17px;padding:13px 20px}
+html.big .cart-add{font-size:16px;padding:10px}
+html.big .small,html.big .muted.small{font-size:15px}
+html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+html.big .top-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}

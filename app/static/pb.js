@@ -26,7 +26,7 @@
       const tag = p.sus ? '<div class="tag warn">⚠️ Desconto duvidoso</div>'
         : p.low ? '<div class="tag good">⭐ Mais baixo de sempre</div>'
         : p.avg ? '<div class="tag good">📉 Abaixo da média</div>' : '';
-      return `<article class="card${p.sus ? ' sus' : ''}" data-id="${p.id}" data-price="${p.p}" data-deal="${p.d ? 1 : 0}">
+      return `<article class="card${p.sus ? ' sus' : ''}" data-id="${p.id}" data-store="${esc(p.s)}" data-price="${p.p}" data-deal="${p.d ? 1 : 0}">
   <a href="/produto/${p.id}" class="card-link" aria-label="${esc(p.n)}"></a>
   <div class="thumb">
     ${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}

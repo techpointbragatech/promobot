@@ -37,6 +37,7 @@ def parse_price(value) -> float | None:
     if isinstance(value, (int, float)):
         return float(value) if value > 0 else None
     text = str(value).replace("€", " ").strip()
+    text = re.sub(r"(\d)\s+([.,]\d)", r"\1\2", text)  # «2 ,99» (cêntimos noutro elemento) -> «2,99»
     m = _PRICE_RX.search(text)
     if not m:
         return None
