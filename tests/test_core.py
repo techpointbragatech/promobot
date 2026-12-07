@@ -150,8 +150,8 @@ def test_site_pages():
         assert '<link rel="canonical" href="https://promobot.store/termos">' in terms_txt
         assert 'content="https://promobot.store/static/og.png"' in terms_txt
         assert "mantido por <b>PromoBot</b>" in terms_txt and "desenvolvida pela TechPoint" in terms_txt
-        assert 'href="mailto:geral01@techpointbraga.pt"' in client.get("/privacidade").text  # contacto provisório
-        assert "mailto:geral01@techpointbraga.pt" in client.get("/anunciar").text
+        assert 'href="mailto:promobot011@gmail.com"' in client.get("/privacidade").text
+        assert "mailto:promobot011@gmail.com" in client.get("/anunciar").text
         assert client.get("/manifest.webmanifest").status_code == 200
         # links inseguros são recusados
         r = client.post("/seguir", data={"url": "http://127.0.0.1/admin"}, follow_redirects=False)
@@ -315,6 +315,6 @@ def test_static_build(tmp_path, monkeypatch):
     home = (site / "index.html").read_text()
     assert "Azeite Virgem" in home and 'href="/seguir"' not in home and "Queres a tua loja aqui?" in home
     anunciar = (site / "anunciar/index.html").read_text()
-    assert "mailto:geral01@techpointbraga.pt?subject=" in anunciar and "req-form" not in anunciar
+    assert "mailto:promobot011@gmail.com?subject=" in anunciar and "req-form" not in anunciar
     assert "GitHub Pages" in (site / "privacidade/index.html").read_text()
     assert "Página não encontrada" in (site / "404.html").read_text()

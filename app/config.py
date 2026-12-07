@@ -50,7 +50,7 @@ OWNER_NAME = os.environ.get("OWNER_NAME", SITE_NAME)
 OWNER_URL = os.environ.get("OWNER_URL", "")  # página de contactos do responsável (opcional)
 OWNER_NIF = os.environ.get("OWNER_NIF", "")
 OWNER_ADDRESS = os.environ.get("OWNER_ADDRESS", "")
-CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "geral01@techpointbraga.pt")  # provisório (TechPoint) até haver email do PromoBot
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "promobot011@gmail.com")  # email de contacto do PromoBot
 # Quem desenvolveu a app (crédito no rodapé)
 DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "TechPoint")
 DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "https://techpointbraga.pt/")  # site da TechPoint (aparece à frente do nome)
