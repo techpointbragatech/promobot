@@ -65,6 +65,9 @@ def build(out: Path) -> int:
     if config.ADSENSE_CLIENT:
         pub = config.ADSENSE_CLIENT.removeprefix("ca-")
         (out / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    # ficheiros de validação do Google Search Console (não apagar)
+    for token in ["google7b492885a94eebf9"]:
+        (out / f"{token}.html").write_text(f"google-site-verification: {token}.html")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
     today = datetime.now(timezone.utc).date().isoformat()
     sitemap = [f"<url><loc>{escape(base + (u if u == '/' else u + '/'))}</loc><lastmod>{today}</lastmod></url>"

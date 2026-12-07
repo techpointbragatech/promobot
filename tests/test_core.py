@@ -322,6 +322,7 @@ def test_static_build(tmp_path, monkeypatch):
     assert "GitHub Pages" in (site / "privacidade/index.html").read_text()
     assert "Página não encontrada" in (site / "404.html").read_text()
     # AdSense: código no cabeçalho, ads.txt na raiz e privacidade a explicar os anúncios
+    assert (site / "google7b492885a94eebf9.html").read_text() == "google-site-verification: google7b492885a94eebf9.html"
     assert (site / "ads.txt").read_text() == "google.com, pub-6729579815744529, DIRECT, f08c47fec0942fa0\n"
     assert "adsbygoogle.js?client=ca-pub-6729579815744529" in home
     priv = (site / "privacidade/index.html").read_text()
