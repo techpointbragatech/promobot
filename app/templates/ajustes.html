@@ -29,8 +29,19 @@
   <p class="small" id="alerts-msg"></p>
 </section>
 
+{% if cfg.CF_BEACON_TOKEN %}<section class="panel narrow">
+  <h2>📊 Estatísticas</h2>
+  <p class="muted small">O {{ site_name }} conta as visitas de forma anónima, sem cookies. Se és da equipa, liga isto nos teus aparelhos para as tuas visitas não contarem.</p>
+  <label class="pick big-pick"><input type="checkbox" id="no-count"> Não contar as minhas visitas neste aparelho</label>
+</section>{% endif %}
+
 <script>
 (function () {
+  const nc = document.getElementById('no-count');
+  if (nc) {
+    try { nc.checked = !!localStorage.getItem('pb-nao-contar'); } catch (e) {}
+    nc.addEventListener('change', () => { try { nc.checked ? localStorage.setItem('pb-nao-contar', '1') : localStorage.removeItem('pb-nao-contar'); } catch (e) {} });
+  }
   const picks = [...document.querySelectorAll('#store-picks input')];
   const chosen = Prefs.stores();
   picks.forEach(i => { i.checked = chosen.includes(i.value); });

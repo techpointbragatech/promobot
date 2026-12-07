@@ -26,6 +26,7 @@ env:
   # canal de Telegram (opcional): o token do bot é um segredo do repositório; o canal é uma variável
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
+  CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
 
 jobs:
   robo:

@@ -58,6 +58,8 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "promobot011@gmail.com")  # emai
 DEVELOPER_NAME = os.environ.get("DEVELOPER_NAME", "")
 DEVELOPER_URL = os.environ.get("DEVELOPER_URL", "")
 DEVELOPER_INSTAGRAM = os.environ.get("DEVELOPER_INSTAGRAM", "")
+# Estatísticas de visitas (Cloudflare Web Analytics: sem cookies). Vazio = desligado.
+CF_BEACON_TOKEN = os.environ.get("CF_BEACON_TOKEN", "")
 # Instagram do PromoBot (cabeçalho e rodapé)
 INSTAGRAM_URL = os.environ.get("INSTAGRAM_URL", "https://www.instagram.com/promobot011/")
 LEGAL_UPDATED = os.environ.get("LEGAL_UPDATED", "7 de dezembro de 2026")

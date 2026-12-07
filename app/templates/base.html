@@ -30,6 +30,19 @@
   <script src="/static/fav.js?v=1"></script>
   <script src="/static/cart.js?v=1"></script>
   <script src="/static/install.js?v=2"></script>
+  {% if cfg.CF_BEACON_TOKEN %}<script>
+    // contador de visitas (Cloudflare, sem cookies); não conta aparelhos marcados em Ajustes ou com ?naocontar
+    (function () {
+      try {
+        if (/[?&]naocontar\b/.test(location.search)) localStorage.setItem('pb-nao-contar', '1');
+        if (localStorage.getItem('pb-nao-contar')) return;
+      } catch (e) {}
+      const s = document.createElement('script');
+      s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.setAttribute('data-cf-beacon', JSON.stringify({ token: {{ cfg.CF_BEACON_TOKEN|tojson }} }));
+      document.head.appendChild(s);
+    })();
+  </script>{% endif %}
   <script src="/static/welcome.js?v=1"></script>
   <script src="/static/alerts.js?v=1" defer></script>
 {% block head %}{% endblock %}
