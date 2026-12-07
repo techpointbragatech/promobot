@@ -6,6 +6,7 @@
   <div class="quick">
     <a class="btn" href="/melhores">⭐ Top 20 de hoje</a>
     <a class="btn ghost-green" href="/lista">📝 Onde fica mais barata a minha lista?</a>
+    {% if cfg.TELEGRAM_URL %}<a class="btn tg-btn" href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">✈️ Seguir no Telegram</a>{% endif %}
   </div>
 </section>
 

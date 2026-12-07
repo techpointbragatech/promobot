@@ -22,7 +22,7 @@
   <meta property="og:image" content="{{ base }}/static/og.png">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/static/style.css?v=20">
+  <link rel="stylesheet" href="/static/style.css?v=22">
   <script src="/static/prefs.js?v=2"></script>
   <script src="/static/pb.js?v=2"></script>
   <script src="/static/fav.js?v=1"></script>
@@ -47,9 +47,13 @@
       {% if not cfg.STATIC_SITE %}<a href="/seguir">Seguir um produto</a>{% endif %}
       <a href="/ajustes" aria-label="Ajustes">⚙️ Ajustes</a>
     </nav>
+    {% if cfg.TELEGRAM_URL %}<a href="{{ cfg.TELEGRAM_URL }}" class="tg-cta" target="_blank" rel="noopener" aria-label="Canal do {{ site_name }} no Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.3l-.4 4.1-1.6-5 10.6-6.7-8.6 7.6z"/></svg><span>Telegram</span></a>{% endif %}
     <a href="/instalar" class="install-cta"><span aria-hidden="true">📲</span> Instalar app</a>
   </div>
 </header>
+{% if cfg.TELEGRAM_URL %}<a class="tg-bar" id="tg-bar" href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">
+  <span class="wrap tg-bar-in"><span class="tg-ico" aria-hidden="true">✈️</span><span><span class="tg-long"><b>Novo:</b> as melhores promoções chegam-te ao Telegram, assim que o robô as encontra.</span><span class="tg-short"><b>Promoções no Telegram</b></span></span><span class="tg-go">Seguir @{{ cfg.TELEGRAM_URL.rsplit('/', 1)[-1] }} →</span></span>
+</a>{% endif %}
 <div class="status wrap">
   <span class="pulse {% if stats.running %}on{% endif %}"></span>
   {% if stats.running %}O robô está a atualizar os preços agora…{% else %}Atualizado {{ stats.last_run|ago }}{% endif %}

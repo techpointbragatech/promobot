@@ -444,3 +444,26 @@ html.big .top-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 /* sem zoom no telemóvel: o iPhone amplia ao tocar em campos com letra < 16px, e o toque duplo também amplia */
 html{touch-action:manipulation}
 @media (max-width:1100px){input,select,textarea{font-size:16px!important}}
+
+/* Telegram em destaque no topo */
+.tg-cta{display:inline-flex;align-items:center;gap:6px;background:#229ed9;color:#fff;font-weight:800;font-size:14px;padding:9px 14px;
+  border-radius:999px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px rgba(34,158,217,.4)}
+.tg-cta:hover{background:#1c8cc2}
+.tg-cta svg{width:18px;height:18px;fill:#fff}
+.tg-bar{display:block;background:linear-gradient(90deg,#229ed9,#2aabee);color:#fff;text-decoration:none;font-size:14px}
+.tg-bar-in{display:flex;align-items:center;gap:10px;padding-top:9px;padding-bottom:9px}
+.tg-bar-in>span:nth-child(2){flex:1;min-width:0}
+.tg-go{font-weight:800;white-space:nowrap;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px}
+.tg-bar:hover .tg-go{background:rgba(255,255,255,.32)}
+.tg-short{display:none}
+.btn.tg-btn{background:#229ed9}.btn.tg-btn:hover{background:#1c8cc2}
+@media (max-width:1100px){.tg-cta{order:3}}
+@media (max-width:720px){
+  .tg-cta{order:2;margin-left:auto;padding:7px 10px;font-size:13px}
+  .tg-cta+.install-cta{margin-left:0}
+  .tg-cta span{display:none}
+  .tg-bar{font-size:14px}
+  .tg-long{display:none}.tg-short{display:inline}
+  .tg-bar-in{gap:8px;padding-top:8px;padding-bottom:8px}
+  .tg-go{padding:4px 10px}
+}
