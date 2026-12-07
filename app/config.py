@@ -41,6 +41,9 @@ MAX_USER_PRODUCTS = _int("MAX_USER_PRODUCTS", 2000)
 # Telegram (opcional): canal público onde o robô publica as melhores promoções
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")  # ex.: @promobot_pt
+# link público do canal, mostrado no site (por omissão, a partir do @nome do canal)
+TELEGRAM_URL = os.environ.get("TELEGRAM_URL", "") or (
+    f"https://t.me/{TELEGRAM_CHAT_ID.lstrip('@')}" if TELEGRAM_CHAT_ID.startswith("@") else "")
 TELEGRAM_MIN_DISCOUNT_PCT = _float("TELEGRAM_MIN_DISCOUNT_PCT", 25.0)
 TELEGRAM_MAX_PER_CYCLE = _int("TELEGRAM_MAX_PER_CYCLE", 15)
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://promobot.store")  # endereço público da app

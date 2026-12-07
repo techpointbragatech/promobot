@@ -81,6 +81,7 @@
       <h3>Ajudar</h3>
       <a href="/apoiar">☕ Apoiar o {{ site_name }}</a>
       <a href="/anunciar">📣 Queres a tua loja aqui?</a>
+      {% if cfg.TELEGRAM_URL %}<a href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">✈️ Canal no Telegram</a>{% endif %}
     </nav>
     <nav class="foot-col" aria-label="Informação legal">
       <h3>Legal</h3>
