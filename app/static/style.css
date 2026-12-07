@@ -440,3 +440,7 @@ html.big .cart-add{font-size:16px;padding:10px}
 html.big .small,html.big .muted.small{font-size:15px}
 html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 html.big .top-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+
+/* sem zoom no telemóvel: o iPhone amplia ao tocar em campos com letra < 16px, e o toque duplo também amplia */
+html{touch-action:manipulation}
+@media (max-width:1100px){input,select,textarea{font-size:16px!important}}
