@@ -14,11 +14,11 @@
 <div id="default-view">
 {% if sections %}
   {% for s in sections %}
-  <section class="store-section">
+  <section class="store-section" id="cat-{{ s.key }}">
     <header class="sec-head">
-      <h2>{{ s.label }}</h2>
+      <h2><span aria-hidden="true">{{ s.icon }}</span> {{ s.label }}</h2>
       <span class="muted small">{{ s.total }} promoç{{ 'ão' if s.total == 1 else 'ões' }}</span>
-      <a class="see-all" href="/tecnologia?cat={{ s.key }}">Ver todas →</a>
+      <a class="see-all" href="{{ s.href }}">Ver todas →</a>
     </header>
     <div class="rail">{% for p in s.rows %}{% include "_card.html" %}{% endfor %}</div>
   </section>

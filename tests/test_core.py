@@ -17,6 +17,7 @@ def test_parse_price():
     assert parse_price(5.28) == 5.28
     assert parse_price("1.299") == 1299
     assert parse_price("grátis") is None
+    assert parse_price("1049.99") == 1049.99 and parse_price("2599") == 2599 and parse_price("1.049,99 €") == 1049.99
 
 
 def test_robots_wildcards():
@@ -414,7 +415,8 @@ def test_radiopopular_and_tech_section():
         p = {x["id"]: x for x in d["produtos"]}
         assert p[tech]["x"] == 1 and p[tech]["g"] == "grandes" and "x" not in p[food]
         assert d["tecnologia"] == ["radiopopular"]
-        assert "radiopopular" not in client.get("/ajustes").text  # «as minhas lojas» são só supermercados
+        assert 'value="radiopopular"' not in client.get("/ajustes").text  # «as minhas lojas» são só supermercados
+        assert 'href="/tecnologia?cat=tv"' in home and 'href="/?cat=frescos"' in home  # menu lateral
     # Telegram: desconto só sobre o PVPR não chega para a tecnologia
     rows = db.get().execute("SELECT * FROM products ORDER BY discount_pct DESC").fetchall()
     assert [r["store"] for r in notify.pick_for_channel(rows)] == ["continente"]

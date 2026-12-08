@@ -27,7 +27,8 @@ class ProductItem:
         return self
 
 
-_PRICE_RX = re.compile(r"(\d{1,3}(?:[ . ]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)")
+# (?!\d): «1049.99» não pode ser lido como «104» (preços de 4 dígitos sem separador de milhares)
+_PRICE_RX = re.compile(r"(\d{1,3}(?:[ . ]\d{3})*(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?)")
 
 
 def parse_price(value) -> float | None:

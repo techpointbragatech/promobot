@@ -148,7 +148,7 @@ def group_of(text: str | None, sec: str = "super") -> str:
 templates.env.filters["euro"] = euro
 templates.env.filters["ago"] = ago_tag
 templates.env.filters["group"] = group_of
-templates.env.globals.update(icons=ICONS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config,
+templates.env.globals.update(icons=ICONS, tech_groups=TECH_GROUPS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config,
                              current_year=datetime.now().year)
 
 
@@ -208,19 +208,34 @@ def site_stats():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    # vista inicial: uma secção por supermercado com as melhores promoções de cada um.
+    # vista inicial: uma fila por categoria, com as melhores promoções de todos os supermercados
+    # (no máximo 4 da mesma loja por fila, para variar). Por loja: separadores /loja/<loja>.
     # Os filtros (categoria, texto, ordem) são feitos no browser, com /dados/produtos.json.
-    sections, total = [], 0
-    for st in store_counts():
-        srows, stotal = query_products(deals_only=True, loja=st["key"], limit=12)
-        if srows:
-            sections.append({**st, "rows": srows, "total": stotal})
-        total += stotal
+    sections = []
+    for key, (title, _) in GROUPS.items():
+        rows, n = query_products(deals_only=True, sec="super", cat=key, limit=80)
+        rows = mix_stores(rows, 12, 4)
+        if rows:
+            sections.append({"key": key, "label": title, "icon": ICONS.get(key, ""), "rows": rows, "total": n,
+                             "href": f"/?cat={key}"})
+    _, total = query_products(deals_only=True, sec="super", limit=1)
     return templates.TemplateResponse(request, "index.html", {
         "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts(), "loja": "",
         "highlights": top_deals(n=10, per_store=2, need_image=True),
         "sponsored": sponsors.pick(""), "sponsor_slot": True, "f": {"loja": ""},
     })
+
+
+def mix_stores(rows, n: int, per_store: int) -> list:
+    """Os primeiros `n`, com no máximo `per_store` da mesma loja (se não chegar, completa com o resto)."""
+    per, out, rest = defaultdict(int), [], []
+    for r in rows:
+        if per[r["store"]] < per_store:
+            per[r["store"]] += 1
+            out.append(r)
+        else:
+            rest.append(r)
+    return (out + rest)[:n]
 
 
 @app.get("/loja/{key}", response_class=HTMLResponse)
@@ -243,7 +258,8 @@ def tech_home(request: Request):
     for key, (title, _) in TECH_GROUPS.items():
         rows, n = query_products(deals_only=True, sec="tech", cat=key, limit=12)
         if rows:
-            sections.append({"key": key, "label": title, "rows": rows, "total": n})
+            sections.append({"key": key, "label": title, "icon": ICONS.get(key, ""), "rows": rows, "total": n,
+                             "href": f"/tecnologia?cat={key}"})
     _, total = query_products(deals_only=True, sec="tech", limit=1)
     return templates.TemplateResponse(request, "tecnologia.html", {
         "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts("tech"), "loja": "",

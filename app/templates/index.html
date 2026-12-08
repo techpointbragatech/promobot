@@ -17,11 +17,11 @@
 <div id="default-view">
 {% if sections %}
   {% for sec in sections %}
-  <section class="store-section" data-store="{{ sec.key }}">
+  <section class="store-section" id="cat-{{ sec.key }}">
     <header class="sec-head">
-      <h2><span class="dot dot-{{ sec.key }}"></span>{{ sec.label }}</h2>
+      <h2><span aria-hidden="true">{{ sec.icon }}</span> {{ sec.label }}</h2>
       <span class="muted small">{{ sec.total }} promoç{{ 'ão' if sec.total == 1 else 'ões' }}</span>
-      <a class="see-all" href="/loja/{{ sec.key }}">Ver todas →</a>
+      <a class="see-all" href="{{ sec.href }}">Ver todas →</a>
     </header>
     <div class="rail">{% for p in sec.rows %}{% include "_card.html" %}{% endfor %}</div>
   </section>

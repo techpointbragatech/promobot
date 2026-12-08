@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if cfg.ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ cfg.ADSENSE_CLIENT }}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ cfg.ADSENSE_CLIENT }}" crossorigin="anonymous"></script>{% endif %}
-  <link rel="stylesheet" href="/static/style.css?v=32">
+  <link rel="stylesheet" href="/static/style.css?v=33">
   <script src="/static/prefs.js?v=2"></script>
   <script src="/static/pb.js?v=3"></script>
   <script src="/static/fav.js?v=1"></script>
@@ -46,6 +46,7 @@
   <script src="/static/welcome.js?v=1"></script>
   <script src="/static/visits.js?v=2" defer></script>
   <script src="/static/header.js?v=1" defer></script>
+  <script src="/static/menu.js?v=1" defer></script>
   <script src="/static/alerts.js?v=1" defer></script>
 {% block head %}{% endblock %}
 </head>
@@ -58,6 +59,7 @@
       <input type="search" name="q" placeholder="Procurar produto (ex.: leite, café, detergente)" value="{{ q or '' }}" aria-label="Procurar produto">
     </form>
     <nav class="nav">
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side-menu"><span aria-hidden="true">☰</span> Menu</button>
       <a href="/">Promoções</a>
       <a href="/melhores">⭐ Top 20</a>
       <a href="/tecnologia">📺 Tecnologia</a>
@@ -72,6 +74,31 @@
     <a href="/instalar" class="install-cta"><span aria-hidden="true">📲</span> Instalar app</a>
   </div>
 </header>
+<div class="drawer-bg" id="menu-bg" hidden></div>
+<nav class="drawer" id="side-menu" aria-label="Menu" hidden>
+  <div class="drawer-head">
+    <b>Menu</b>
+    <button type="button" class="drawer-x" id="menu-x" aria-label="Fechar o menu">✕</button>
+  </div>
+  <div class="drawer-body">
+    <h3>🛒 Supermercado</h3>
+    <a class="dm" href="/"><span aria-hidden="true">✨</span> Todas as promoções</a>
+    {% for key, g in groups.items() %}<a class="dm" href="/?cat={{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
+    <h3>📺 Eletrodomésticos e tecnologia</h3>
+    <a class="dm" href="/tecnologia"><span aria-hidden="true">✨</span> Todas as promoções</a>
+    {% for key, g in tech_groups.items() %}<a class="dm" href="/tecnologia?cat={{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
+    <h3>🏪 Lojas</h3>
+    {% for key, mod in stores.items() %}<a class="dm" href="/loja/{{ key }}"><span class="dot dot-{{ key }}" aria-hidden="true"></span> {{ mod.LABEL }}</a>{% endfor %}
+    <h3>Mais</h3>
+    <a class="dm" href="/melhores"><span aria-hidden="true">⭐</span> Top 20 de hoje</a>
+    <a class="dm" href="/lista"><span aria-hidden="true">📝</span> Lista de compras</a>
+    <a class="dm" href="/favoritos"><span aria-hidden="true">♥</span> Favoritos</a>
+    <a class="dm" href="/carrinho"><span aria-hidden="true">🛒</span> Carrinho</a>
+    <a class="dm" href="/ajustes"><span aria-hidden="true">⚙️</span> Ajustes</a>
+    <a class="dm" href="/instalar"><span aria-hidden="true">📲</span> Instalar a app</a>
+    <a class="dm" href="/sobre"><span aria-hidden="true">ℹ️</span> Sobre o {{ site_name }}</a>
+  </div>
+</nav>
 <div class="status wrap">
   <span class="pulse {% if stats.running %}on{% endif %}"></span>
   {% if stats.running %}O robô está a atualizar os preços agora…{% else %}Atualizado {{ stats.last_run|ago }}{% endif %}
