@@ -20,7 +20,7 @@ from . import config
 
 log = logging.getLogger("promobot.build")
 
-PAGES = ["/", "/melhores", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
+PAGES = ["/", "/melhores", "/tecnologia", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
          "/apoiar", "/anunciar"]
 FILES = ["/dados/produtos.json", "/manifest.webmanifest", "/sw.js", "/404.html"]
 
@@ -43,7 +43,7 @@ def build(out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     client = TestClient(app)  # sem «with»: não arranca o agendador do robô
     ids = [r[0] for r in db.get().execute("SELECT id FROM products WHERE price IS NOT NULL ORDER BY id")]
-    urls = PAGES + [f"/loja/{s['key']}" for s in store_counts()] + [f"/produto/{i}" for i in ids] + FILES
+    urls = PAGES + [f"/loja/{s['key']}" for s in store_counts(None)] + [f"/produto/{i}" for i in ids] + FILES
 
     t0, n = time.time(), 0
     for url in urls:

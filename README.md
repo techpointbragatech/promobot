@@ -12,6 +12,7 @@ Um robô que vigia os preços dos supermercados portugueses e mostra a toda a ge
   | Auchan | Categorias completas, com paginação |
   | Lidl | Campanhas semanais (Promoções da semana, Ofertas Lidl Plus, etc.) |
   | Aldi | Oportunidades da semana |
+  | Radio Popular | Eletrodomésticos e tecnologia (secção /tecnologia): 1.ª página de cada categoria |
   | Continente | 1.ª página de cada (sub)categoria (o robots.txt proíbe a paginação) |
 
   Intermarché e El Corte Inglés bloqueiam robôs (HTTP 403) e a Mercadona e o Minipreço não respondem, por isso não estão incluídos.

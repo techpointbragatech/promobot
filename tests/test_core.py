@@ -367,3 +367,52 @@ def test_new_pages_and_compare():
             assert client.get(path).status_code == 200, path
         p = {x["id"]: x for x in client.get("/dados/produtos.json").json()["produtos"]}
         assert (p[a]["uv"], p[a]["uu"]) == (8.0, "L")
+
+
+RP_HTML = """<html><body><main><h1>Frigoríficos e Combinados</h1>
+<article class="product-grid-module module product link" itemscope itemtype="http://schema.org/Product"><div class="mobile">
+ <meta itemprop="name" content="COMBINADO BOSCH KGN39VWEQ" /><meta itemprop="sku" content="123" />
+ <div itemprop="brand" itemscope><meta itemprop="name" content="BOSCH"></div>
+ <a href="https://www.radiopopular.pt/produto/combinado-bosch-kgn39vweq">x</a>
+ <img src="/1x1.png" itemprop="image" content="https://s3/img/1.jpg">
+ <div class="old-price notranslate fl"><p>PVPR*</p> €899 ,99</div>
+ <div class="price notranslate fl" itemprop="price" content="599.99">599 ,99</div>
+</div></article></main></body></html>"""
+
+
+def test_radiopopular_and_tech_section():
+    """A Radio Popular fica na secção Tecnologia e Casa, longe das páginas de supermercado e do Top 20."""
+    from fastapi.testclient import TestClient
+
+    from app import notify
+    from app.main import app
+    from app.parsers import radiopopular
+    items = radiopopular.parse_listing(RP_HTML, "https://www.radiopopular.pt/categoria/combinados")
+    assert len(items) == 1
+    it = items[0]
+    assert (it.name, it.price, it.old_price, it.brand) == ("Combinado Bosch KGN39VWEQ", 599.99, 899.99, "Bosch")
+    assert it.extra["old_label"] == "PVPR" and it.category == "Frigoríficos e Combinados"
+    assert radiopopular.parse_listing(RP_HTML, "https://www.radiopopular.pt/") == []  # a inicial só descobre categorias
+    cats = radiopopular.discover_categories('<a href="/categoria/tvs">TV</a><a href="/categoria/acessorios-de-tv-2">a</a>', "")
+    assert cats == ["https://www.radiopopular.pt/categoria/tvs"]
+
+    db.set_connection(db.connect(":memory:"))
+    tech = repo.upsert(it)
+    food = repo.upsert(ProductItem(store="continente", url="https://www.continente.pt/produto/a-1.html",
+                                   name="Café Delta", price=3.0, old_price=4.0, category="Mercearia"))
+    deals.recompute([tech, food])
+    with TestClient(app) as client:
+        home = client.get("/").text
+        assert "Café Delta" in home and "Bosch" not in home and 'href="/tecnologia"' in home
+        page = client.get("/tecnologia").text
+        assert "Combinado Bosch" in page and "Café Delta" not in page and "Grandes eletrodomésticos" in page
+        assert "Combinado Bosch" in client.get("/loja/radiopopular").text
+        assert "Combinado Bosch" not in client.get("/melhores").text
+        d = client.get("/dados/produtos.json").json()
+        p = {x["id"]: x for x in d["produtos"]}
+        assert p[tech]["x"] == 1 and p[tech]["g"] == "grandes" and "x" not in p[food]
+        assert d["tecnologia"] == ["radiopopular"]
+        assert "radiopopular" not in client.get("/ajustes").text  # «as minhas lojas» são só supermercados
+    # Telegram: desconto só sobre o PVPR não chega para a tecnologia
+    rows = db.get().execute("SELECT * FROM products ORDER BY discount_pct DESC").fetchall()
+    assert [r["store"] for r in notify.pick_for_channel(rows)] == ["continente"]

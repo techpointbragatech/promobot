@@ -11,7 +11,7 @@
   <h2>🏪 As minhas lojas</h2>
   <p class="muted small">Escolhe os supermercados que tens perto de casa. As promoções das outras lojas deixam de aparecer. Sem nenhuma escolhida, aparecem todas.</p>
   <div class="store-picks" id="store-picks">
-    {% for key, mod in stores.items() %}
+    {% for key, mod in stores.items() if (mod.SECTION or 'super') == 'super' %}
     <label class="pick"><input type="checkbox" value="{{ key }}"> <span class="store store-{{ key }}">{{ mod.LABEL }}</span></label>
     {% endfor %}
   </div>

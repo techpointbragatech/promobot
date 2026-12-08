@@ -1,5 +1,5 @@
 {# Filtros feitos no browser (sem servidor). data-loja limita a um supermercado. #}
-<div class="filters" id="deal-filters" data-loja="{{ loja }}">
+<div class="filters" id="deal-filters" data-loja="{{ loja }}" data-sec="{{ sec if sec is defined and sec else 'super' }}">
   <div class="chips" role="group" aria-label="Categorias">
     <button type="button" class="chip on" data-cat="">Tudo</button>
     {% for key, g in groups.items() %}<button type="button" class="chip" data-cat="{{ key }}">{{ g[0] }}</button>{% endfor %}

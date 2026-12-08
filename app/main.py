@@ -19,7 +19,7 @@ import hmac
 from . import compare, config, crawler, db, sponsors
 from .repo import normalize
 from .charts import price_chart_svg
-from .stores import STORES, label
+from .stores import STORES, in_section, label, section
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("promobot")
@@ -37,6 +37,24 @@ GROUPS = {
     "bebe": ("Bebé", ["Bebé", "Bebe"]),
     "animais": ("Animais", ["Animais"]),
     "casa": ("Casa e outros", ["Casa", "Eletrodom", "Tecnologia", "Brinquedos"]),
+}
+# categorias da secção «Tecnologia e Casa» (a ordem conta: «ar condicionado portátil» é clima, não informática)
+TECH_GROUPS = {
+    "clima": ("Climatização", ["Ar Condicionado", "Aquecedor", "Aquecimento", "Ventoinha", "Ventilac", "Desumidific",
+                               "Climatiz", "Radiador", "Salamandra", "Bomba de Calor", "Esquentador", "Termoacumulador"]),
+    "grandes": ("Grandes eletrodomésticos", ["Frigorific", "Combinado", "Arca", "Lavar", "Secar", "Fogao", "Forno",
+                                              "Placa", "Exaustor", "Garrafeira", "Cave de Vinho", "Encastre"]),
+    "cozinha": ("Cozinha", ["Micro-ondas", "Microondas", "Cafe", "Fritadeira", "Air Fryer", "Robot de Cozinha",
+                            "Liquidificador", "Batedeira", "Torradeira", "Chaleira", "Varinha", "Picadora", "Grelhador",
+                            "Espremedor", "Panela", "Cozinha"]),
+    "tv": ("TV e som", ["TV", "Televis", "Soundbar", "Barra de Som", "Coluna", "Auscultador", "Auricular",
+                        "Aparelhage", "Audio", "Projetor"]),
+    "telemoveis": ("Telemóveis e relógios", ["Smartphone", "Telemove", "Smartwatch", "Relogio", "Pulseira"]),
+    "informatica": ("Informática", ["Portateis", "Computador", "Desktop", "Monitor", "Tablet", "Impressora",
+                                    "Router", "Teclado", "Rato", "Disco", "Armazenamento", "Mesh"]),
+    "gaming": ("Gaming", ["Consola", "PS5", "Playstation", "Xbox", "Nintendo", "Gaming", "Jogo"]),
+    "casa": ("Casa e cuidado pessoal", ["Aspira", "Ferro", "Engomar", "Secador", "Barbear", "Depila", "Alisador",
+                                        "Escova", "Balanca", "Limpeza", "Robot"]),
 }
 SORTS = {
     "desconto": "discount_pct DESC",
@@ -110,10 +128,14 @@ def ago_tag(ts: str | None):
     return Markup(f'<time datetime="{escape(ts)}" data-ago>{escape(ago(ts))}</time>')
 
 
-def group_of(text: str | None) -> str:
-    """Categoria (chave de GROUPS) de um produto, a partir do texto de pesquisa."""
+def groups_for(sec: str) -> dict:
+    return TECH_GROUPS if sec == "tech" else GROUPS
+
+
+def group_of(text: str | None, sec: str = "super") -> str:
+    """Categoria (chave de GROUPS ou TECH_GROUPS) de um produto, a partir do texto de pesquisa."""
     t = text or ""
-    for key, (_, kws) in GROUPS.items():
+    for key, (_, kws) in groups_for(sec).items():
         if any(normalize(k) in t for k in kws):
             return key
     return ""
@@ -129,8 +151,12 @@ templates.env.globals.update(site_name=config.SITE_NAME, store_label=label, stor
 # ---------------- consultas ----------------
 
 def query_products(*, deals_only: bool, loja: str = "", q: str = "", cat: str = "", sort: str = "desconto",
-                   reais: bool = False, page: int = 1, limit: int = PAGE_SIZE):
+                   reais: bool = False, page: int = 1, limit: int = PAGE_SIZE, sec: str = ""):
     where, args = [], []
+    if sec:
+        keys = in_section(sec)
+        where.append("store IN (" + ",".join("?" * len(keys)) + ")")
+        args += keys
     if deals_only:
         where.append("is_deal=1")
     if loja:
@@ -140,8 +166,9 @@ def query_products(*, deals_only: bool, loja: str = "", q: str = "", cat: str = 
         for word in normalize(q).split()[:6]:
             where.append("search_text LIKE ?")
             args.append(f"%{word}%")
-    if cat in GROUPS:
-        kws = GROUPS[cat][1]
+    groups = groups_for(sec or (section(loja) if loja else "super"))
+    if cat in groups:
+        kws = groups[cat][1]
         where.append("(" + " OR ".join("search_text LIKE ?" for _ in kws) + ")")
         args += [f"%{normalize(k)}%" for k in kws]
     if reais:
@@ -157,12 +184,12 @@ def query_products(*, deals_only: bool, loja: str = "", q: str = "", cat: str = 
     return rows, total
 
 
-def store_counts() -> list[dict]:
-    """Supermercados com produtos, pela ordem de STORES, com o n.º de promoções de cada um."""
+def store_counts(sec: str | None = "super") -> list[dict]:
+    """Lojas da secção (None = todas) com produtos, pela ordem de STORES, com o n.º de promoções de cada uma."""
     rows = {r["store"]: r for r in db.get().execute(
         "SELECT store, COUNT(*) AS products, COALESCE(SUM(is_deal), 0) AS deals FROM products GROUP BY store")}
     return [{"key": k, "label": m.LABEL, "products": rows[k]["products"], "deals": rows[k]["deals"]}
-            for k, m in STORES.items() if k in rows]
+            for k, m in STORES.items() if k in rows and (sec is None or section(k) == sec)]
 
 
 def site_stats():
@@ -196,9 +223,26 @@ def store_page(request: Request, key: str):
     if key not in STORES:
         raise HTTPException(404, "Supermercado não encontrado")
     rows, total = query_products(deals_only=True, loja=key, limit=2000)
+    sec = section(key)
     return templates.TemplateResponse(request, "store.html", {
-        "products": rows, "total": total, "stats": site_stats(), "store_tabs": store_counts(), "loja": key,
+        "products": rows, "total": total, "stats": site_stats(), "store_tabs": store_counts(sec), "loja": key,
+        "sec": sec, "groups": groups_for(sec),
         "sponsored": sponsors.pick(key), "sponsor_slot": True, "f": {"loja": key},
+    })
+
+
+@app.get("/tecnologia", response_class=HTMLResponse)
+def tech_home(request: Request):
+    """Secção «Tecnologia e Casa»: uma fila por categoria com as melhores promoções."""
+    sections = []
+    for key, (title, _) in TECH_GROUPS.items():
+        rows, n = query_products(deals_only=True, sec="tech", cat=key, limit=12)
+        if rows:
+            sections.append({"key": key, "label": title, "rows": rows, "total": n})
+    _, total = query_products(deals_only=True, sec="tech", limit=1)
+    return templates.TemplateResponse(request, "tecnologia.html", {
+        "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts("tech"), "loja": "",
+        "sec": "tech", "groups": TECH_GROUPS, "f": {"loja": ""},
     })
 
 
@@ -235,11 +279,15 @@ def all_products_json():
             elif r["deal_reason"] and "média" in r["deal_reason"]:
                 o["avg"] = 1
         o["t"] = r["search_text"] or normalize(r["name"])
-        g = group_of(o["t"])
+        sec = section(r["store"])
+        if sec == "tech":
+            o["x"] = 1  # secção Tecnologia e Casa (fora das listas de supermercado)
+        g = group_of(o["t"], sec)
         if g:
             o["g"] = g
         out.append(o)
     return JSONResponse({"atualizado": site_stats()["last_run"], "lojas": {k: m.LABEL for k, m in STORES.items()},
+                         "tecnologia": in_section("tech"),
                          "produtos": out})
 
 
@@ -365,8 +413,9 @@ def settings(request: Request):
 def best_deals(request: Request):
     """Top 20: maiores descontos verdadeiros, no máximo 5 por loja, para ninguém ter de procurar."""
     rows = db.get().execute(
-        """SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 15
-           ORDER BY lowest_ever DESC, discount_pct DESC LIMIT 400""").fetchall()
+        f"""SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 15
+           AND store IN ({",".join("?" * len(in_section("super")))})
+           ORDER BY lowest_ever DESC, discount_pct DESC LIMIT 400""", in_section("super")).fetchall()
     per, out = defaultdict(int), []
     for r in sorted(rows, key=lambda r: -(r["discount_pct"] or 0)):
         if per[r["store"]] < 5:

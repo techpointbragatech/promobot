@@ -4,6 +4,7 @@
   const box = document.getElementById('deal-filters');
   if (!box) return;
   const loja = box.dataset.loja;
+  const tech = box.dataset.sec === 'tech';  // secção Tecnologia e Casa (produtos com x=1)
   const def = document.getElementById('default-view');
   const out = document.getElementById('filter-view');
   const grid = document.getElementById('filter-grid');
@@ -46,7 +47,7 @@
     count.textContent = 'A carregar…';
     let d;
     try { d = await PB.load(); } catch (e) { count.textContent = 'Sem ligação. Tenta outra vez daqui a pouco.'; return; }
-    let list = d.produtos.filter(p => p.d && (!loja || p.s === loja) && (!cat || p.g === cat)
+    let list = d.produtos.filter(p => p.d && !p.x === !tech && (!loja || p.s === loja) && (!cat || p.g === cat)
       && (!reais.checked || !p.sus) && (!q.value.trim() || PB.match(p, q.value)));
     if (sort.value === 'preco') list.sort((a, b) => a.p - b.p);
     else if (sort.value === 'recentes') list.sort((a, b) => (b.since || '').localeCompare(a.since || '') || b.pct - a.pct);

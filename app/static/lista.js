@@ -28,7 +28,7 @@
   function bestPerStore(d, q, stores) {
     // «bananas» também encontra «banana» (plural -> singular)
     const words = norm(q).split(/\s+/).filter(Boolean).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
-    const cands = d.produtos.filter(p => stores.includes(p.s) && words.every(w => p.t.includes(w)));
+    const cands = d.produtos.filter(p => !p.x && stores.includes(p.s) && words.every(w => p.t.includes(w)));
     if (!cands.length) return {};
     const best = Math.min(...cands.map(p => rank(p, words)));
     const good = cands.filter(p => rank(p, words) === best);

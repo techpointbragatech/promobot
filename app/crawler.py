@@ -37,7 +37,7 @@ def _add_sources(conn, module, urls: list[str]) -> None:
 def crawl_store(module, fetcher: Fetcher, stats: dict, touched: set[int]) -> None:
     with db.tx() as c:
         _add_sources(c, module, module.SEEDS)
-    budget = config.MAX_LISTING_PAGES_PER_STORE
+    budget = min(config.MAX_LISTING_PAGES_PER_STORE, getattr(module, "MAX_PAGES", 10**6))
     pages = 0
     failures = 0
     store_count = 0

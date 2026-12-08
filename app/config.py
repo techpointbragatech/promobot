@@ -23,7 +23,7 @@ CRAWL_INTERVAL_MINUTES = _int("CRAWL_INTERVAL_MINUTES", 360)  # ciclo completo a
 REQUEST_DELAY_SECONDS = _float("REQUEST_DELAY_SECONDS", 2.0)  # pausa entre pedidos à mesma loja
 MAX_LISTING_PAGES_PER_STORE = _int("MAX_LISTING_PAGES_PER_STORE", 400)
 CRAWL_ON_STARTUP = os.environ.get("CRAWL_ON_STARTUP", "1") == "1"
-ENABLED_STORES = [s.strip() for s in os.environ.get("ENABLED_STORES", "continente,pingodoce,auchan,lidl,aldi").split(",") if s.strip()]
+ENABLED_STORES = [s.strip() for s in os.environ.get("ENABLED_STORES", "continente,pingodoce,auchan,lidl,aldi,radiopopular").split(",") if s.strip()]
 USER_AGENT = os.environ.get(
     "USER_AGENT",
     "Mozilla/5.0 (compatible; PromoBot/1.0; +https://promobot.store/sobre) Chrome/130 Safari/537.36",
