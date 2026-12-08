@@ -1,7 +1,7 @@
 // Service worker mínimo: permite instalar a app no telemóvel e mostra a última versão vista se estiver offline.
-const CACHE = 'promobot-v36';
+const CACHE = 'promobot-v37';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/static/style.css?v=36', '/static/icon.svg'])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/static/style.css?v=37', '/static/icon.svg'])));
   self.skipWaiting();
 });
 // ao ativar uma versão nova, apaga as cópias das versões antigas (senão, sem rede, podia aparecer a app antiga)

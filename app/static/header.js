@@ -25,3 +25,9 @@
   search.addEventListener('focusin', () => set(false));
   mobile.addEventListener('change', () => set(false));
 })();
+
+// faixa de categorias: a categoria aberta fica à vista
+(function () {
+  const on = document.querySelector('.cat-bar .cb.on'), bar = on && on.parentElement;
+  if (bar) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+})();
