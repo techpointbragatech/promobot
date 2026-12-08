@@ -121,8 +121,10 @@ def test_site_pages():
     deals.recompute([pid])
     with TestClient(app) as client:
         r = client.get("/")
+        assert r.status_code == 200 and 'href="/categoria/mercearia"' in r.text  # inicial: destaques + menu
+        r = client.get("/categoria/mercearia")
         assert r.status_code == 200 and "Café Delta" in r.text and "-25%" in r.text
-        assert 'class="store-section"' in r.text and 'href="/loja/continente"' in r.text  # agrupado por supermercado
+        assert client.get("/categoria/nao-existe").status_code == 404
         assert "Café Delta" in client.get("/loja/continente").text
         assert client.get("/loja/nao-existe").status_code == 404
         assert client.get(f"/produto/{pid}").status_code == 200
@@ -141,7 +143,7 @@ def test_site_pages():
         assert "toggleGot" in r.text and "wakeLock" in r.text  # marcar na loja + modo compras
         prods = client.get(f"/api/produtos?ids={pid},999").json()["produtos"]
         assert [p["id"] for p in prods] == [pid] and prods[0]["store_label"] == "Continente"
-        assert f'data-cart-id="{pid}"' in client.get("/").text
+        assert f'data-cart-id="{pid}"' in client.get("/categoria/mercearia").text
         assert client.get("/sobre").status_code == 200
         # páginas legais, instalação e crédito no rodapé
         for path, text in [("/termos", "Termos de utilização"), ("/privacidade", "não usa cookies"),
@@ -262,6 +264,7 @@ def test_sponsors_and_support(tmp_path, monkeypatch):
     with TestClient(app) as client:
         home = client.get("/").text
         assert "Talho do Zé" in home and "Patrocinado" in home and 'rel="sponsored noopener"' in home
+        assert "Talho do Zé" in client.get("/categoria/frescos").text
         assert "Padaria Lidl" not in home and "Pausado" not in home
         r = client.get("/patrocinio/talho-ze", follow_redirects=False)
         assert r.status_code == 302 and r.headers["location"] == "https://exemplo.pt/ze"
@@ -317,7 +320,9 @@ def test_static_build(tmp_path, monkeypatch):
         assert (site / f).exists(), f
     assert (site / "CNAME").read_text().strip() == "promobot.store"
     home = (site / "index.html").read_text()
-    assert "Azeite Virgem" in home and 'href="/seguir"' not in home and "Queres a tua loja aqui?" in home
+    cat = (site / "categoria/mercearia/index.html").read_text()
+    assert (site / "tecnologia/tv/index.html").exists()
+    assert "Azeite Virgem" in cat and 'href="/seguir"' not in home and "Queres a tua loja aqui?" in cat
     anunciar = (site / "anunciar/index.html").read_text()
     assert "mailto:promobot011@gmail.com?subject=" in anunciar and "req-form" not in anunciar
     assert "GitHub Pages" in (site / "privacidade/index.html").read_text()
@@ -404,9 +409,10 @@ def test_radiopopular_and_tech_section():
     deals.recompute([tech, food])
     with TestClient(app) as client:
         home = client.get("/").text
-        assert "Café Delta" in home and "Bosch" not in home and 'href="/tecnologia"' in home
-        assert 'class="hl-slide"' not in home  # destaques só com imagem
-        assert 'class="chips cat-menu"' in home and "🥛" in home  # menu de categorias com ícones
+        assert 'href="/tecnologia"' in home and "Combinado Bosch" in home  # destaques (com imagem) de tecnologia
+        assert "🥛" in home and 'href="/tecnologia/grandes"' in home  # menu com as categorias das duas secções
+        assert "Café Delta" in client.get("/categoria/mercearia").text
+        assert "Bosch" not in client.get("/categoria/mercearia").text and "Bosch" in client.get("/tecnologia/grandes").text
         page = client.get("/tecnologia").text
         assert "Combinado Bosch" in page and "Café Delta" not in page and "Grandes eletrodomésticos" in page
         assert "Combinado Bosch" in client.get("/loja/radiopopular").text
@@ -416,7 +422,7 @@ def test_radiopopular_and_tech_section():
         assert p[tech]["x"] == 1 and p[tech]["g"] == "grandes" and "x" not in p[food]
         assert d["tecnologia"] == ["radiopopular"]
         assert 'value="radiopopular"' not in client.get("/ajustes").text  # «as minhas lojas» são só supermercados
-        assert 'href="/tecnologia?cat=tv"' in home and 'href="/?cat=frescos"' in home  # menu lateral
+        assert 'href="/tecnologia/tv"' in home and 'href="/categoria/frescos"' in home  # menu lateral
     # Telegram: desconto só sobre o PVPR não chega para a tecnologia
     rows = db.get().execute("SELECT * FROM products ORDER BY discount_pct DESC").fetchall()
     assert [r["store"] for r in notify.pick_for_channel(rows)] == ["continente"]

@@ -5,6 +5,7 @@
   if (!box) return;
   const loja = box.dataset.loja;
   const tech = box.dataset.sec === 'tech';  // secção Tecnologia e Casa (produtos com x=1)
+  const fixedCat = box.dataset.cat || '';  // página de uma categoria: mostra sempre a lista completa dela
   const def = document.getElementById('default-view');
   const out = document.getElementById('filter-view');
   const grid = document.getElementById('filter-grid');
@@ -16,16 +17,16 @@
 
   // estado a partir do endereço (?cat=frescos&q=leite...) para os links poderem ser partilhados
   const params = new URLSearchParams(location.search);
-  cat = params.get('cat') || '';
+  cat = fixedCat || params.get('cat') || '';
   q.value = params.get('q') || '';
   if (params.get('ordenar')) sort.value = params.get('ordenar');
   reais.checked = params.get('reais') === '1';
 
-  function active() { return cat || q.value.trim() || sort.value !== 'desconto' || reais.checked; }
+  function active() { return fixedCat || cat || q.value.trim() || sort.value !== 'desconto' || reais.checked; }
 
   function syncUrl() {
     const p = new URLSearchParams();
-    if (cat) p.set('cat', cat);
+    if (cat && !fixedCat) p.set('cat', cat);
     if (q.value.trim()) p.set('q', q.value.trim());
     if (sort.value !== 'desconto') p.set('ordenar', sort.value);
     if (reais.checked) p.set('reais', '1');

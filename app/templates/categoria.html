@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ cat_label }}: promoções · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1><span aria-hidden="true">{{ cat_icon }}</span> {{ cat_label }}</h1>
+  <p class="muted">{{ 'Eletrodomésticos e tecnologia' if sec == 'tech' else 'Promoções de todos os supermercados' }}, da maior para a menor.</p>
+</section>
+{% include "_filters.html" %}
+{% if sponsor_slot %}{% include "_sponsored.html" %}{% endif %}
+<div id="default-view">
+  {% if products %}
+  <div class="grid">{% for p in products %}{% include "_card.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><h2>Sem promoções nesta categoria neste momento</h2></div>
+  {% endif %}
+</div>
+{% include "_filter_view.html" %}
+<script src="/static/deals.js?v=3"></script>
+{% endblock %}

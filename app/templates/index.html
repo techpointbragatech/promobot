@@ -1,51 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
-  <h1>Promoções verdadeiras nos supermercados</h1>
-  <p>O robô passa pelas lojas várias vezes por dia e guarda o preço de cada produto. Assim vês se um desconto é real ou se o «preço antigo» nunca existiu.</p>
-  <div class="quick">
-    <a class="btn" href="/melhores">⭐ Top 20 de hoje</a>
-    <a class="btn ghost-green" href="/lista">📝 Onde fica mais barata a minha lista?</a>
-  </div>
-</section>
-
-{% include "_carousel.html" %}
-{% include "_store_tabs.html" %}
-{% include "_filters.html" %}
+<script>/* ligações antigas: /?cat=frescos -> /categoria/frescos */ (function () { const c = new URLSearchParams(location.search).get('cat'); if (c && /^[a-z]+$/.test(c)) location.replace('/categoria/' + c); })();</script>
+<h1 class="sr-only">{{ site_name }}: promoções verdadeiras nos supermercados e em tecnologia</h1>
+{% with hl=hl_super, hl_title="🛒 Destaques do supermercado", hl_more="/melhores", hl_more_label="Ver o Top 20" %}{% include "_carousel.html" %}{% endwith %}
+{% with hl=hl_tech, hl_title="📺 Destaques em tecnologia", hl_more="/tecnologia", hl_more_label="Ver tudo em tecnologia" %}{% include "_carousel.html" %}{% endwith %}
 {% include "_sponsored.html" %}
-
-<div id="default-view">
-{% if sections %}
-  {% for sec in sections %}
-  <section class="store-section" id="cat-{{ sec.key }}">
-    <header class="sec-head">
-      <h2><span aria-hidden="true">{{ sec.icon }}</span> {{ sec.label }}</h2>
-      <span class="muted small">{{ sec.total }} promoç{{ 'ão' if sec.total == 1 else 'ões' }}</span>
-      <a class="see-all" href="{{ sec.href }}">Ver todas →</a>
-    </header>
-    <div class="rail">{% for p in sec.rows %}{% include "_card.html" %}{% endfor %}</div>
-  </section>
-  {% endfor %}
-{% else %}
+{% if not hl_super and not hl_tech %}
 <div class="empty">
   <h2>🤖 O robô está a fazer a primeira volta às lojas</h2>
   <p>Isto demora alguns minutos. Atualiza a página daqui a pouco.</p>
 </div>
 {% endif %}
-</div>
-{% include "_filter_view.html" %}
-
-<section class="promo-strip">
-  <div class="ps-item">
-    <span class="ps-ico" aria-hidden="true">☕</span>
-    <div><b>O {{ site_name }} é grátis.</b> Se te poupou dinheiro, podes ajudar a mantê-lo.</div>
-    <a class="btn small-btn" href="/apoiar">Apoiar</a>
-  </div>
-  <div class="ps-item">
-    <span class="ps-ico" aria-hidden="true">📣</span>
-    <div><b>Queres a tua loja aqui?</b> Aparece em destaque para quem anda à procura de promoções.</div>
-    <a class="btn small-btn ghost" href="/anunciar">Anunciar</a>
-  </div>
+{% if cfg.TELEGRAM_URL %}
+<section class="home-tg">
+  <span class="ht-ico" aria-hidden="true">🔔</span>
+  <div><h2>Não percas as melhores promoções</h2>
+    <p>Junta-te ao canal <b>@{{ cfg.TELEGRAM_URL.rsplit('/', 1)[-1] }}</b> no Telegram. Os destaques do dia e os descontos grandes chegam-te ao telemóvel, sem teres de procurar. É grátis.</p></div>
+  <a class="btn" href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">Entrar no canal</a>
 </section>
-<script src="/static/deals.js?v=2"></script>
+{% endif %}
+<p class="home-hint">Procura um produto lá em cima, ou abre o <button type="button" class="link-btn" data-open-menu>☰ Menu</button> para ver tudo por categoria.</p>
+<script src="/static/carousel.js?v=2" defer></script>
 {% endblock %}

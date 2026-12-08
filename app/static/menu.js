@@ -24,6 +24,7 @@
     if (h === here || (h || '/') === (here || '/')) a.classList.add('on');
   });
   btn.addEventListener('click', open);
+  document.querySelectorAll('[data-open-menu]').forEach(b => b.addEventListener('click', open));
   x.addEventListener('click', close);
   bg.addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) close(); });

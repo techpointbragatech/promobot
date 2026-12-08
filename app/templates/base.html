@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if cfg.ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ cfg.ADSENSE_CLIENT }}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ cfg.ADSENSE_CLIENT }}" crossorigin="anonymous"></script>{% endif %}
-  <link rel="stylesheet" href="/static/style.css?v=33">
+  <link rel="stylesheet" href="/static/style.css?v=35">
   <script src="/static/prefs.js?v=2"></script>
   <script src="/static/pb.js?v=3"></script>
   <script src="/static/fav.js?v=1"></script>
@@ -45,33 +45,26 @@
   </script>{% endif %}
   <script src="/static/welcome.js?v=1"></script>
   <script src="/static/visits.js?v=2" defer></script>
-  <script src="/static/header.js?v=1" defer></script>
-  <script src="/static/menu.js?v=1" defer></script>
+  <script src="/static/header.js?v=2" defer></script>
+  <script src="/static/menu.js?v=2" defer></script>
   <script src="/static/alerts.js?v=1" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body data-page="{% block page %}{% endblock %}">
 <header class="top">
   <div class="wrap top-inner">
-    <a href="/" class="logo" aria-label="{{ site_name }} – início"><img src="/static/icon.svg" alt="" width="38" height="38"><span>{% if site_name == 'PromoBot' %}Promo<b>Bot</b>{% else %}{{ site_name }}{% endif %}</span></a>
-    <span id="visit-count" class="visit-count" title="Visitas ao site" hidden><span aria-hidden="true">👁</span> <b></b><span class="sr-only"> visitas</span></span>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side-menu" aria-label="Abrir o menu"><span class="mb-ico" aria-hidden="true">☰</span><span class="mb-txt">Menu</span></button>
+    <div class="brandbox">
+      <a href="/" class="logo" aria-label="{{ site_name }} – início"><img src="/static/icon.svg" alt="" width="38" height="38"><span>{% if site_name == 'PromoBot' %}Promo<b>Bot</b>{% else %}{{ site_name }}{% endif %}</span></a>
+      <span id="visit-count" class="visit-count" title="Visitas ao site" hidden><span aria-hidden="true">👁</span> <b></b><span class="sr-only"> visitas</span></span>
+    </div>
     <form action="/pesquisa" class="search" role="search">
-      <input type="search" name="q" placeholder="Procurar produto (ex.: leite, café, detergente)" value="{{ q or '' }}" aria-label="Procurar produto">
+      <input type="search" name="q" placeholder="Procurar produto (ex.: leite, café, frigorífico)" value="{{ q or '' }}" aria-label="Procurar produto">
     </form>
-    <nav class="nav">
-      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side-menu"><span aria-hidden="true">☰</span> Menu</button>
-      <a href="/">Promoções</a>
-      <a href="/melhores">⭐ Top 20</a>
-      <a href="/tecnologia">📺 Tecnologia</a>
-      <a href="/lista">📝 Lista</a>
-      <a href="/favoritos">♥ Favoritos <span id="fav-count" class="badge" hidden></span></a>
-      <a href="/carrinho">🛒 Carrinho <span id="cart-count" class="badge" hidden></span></a>
-      {% if not cfg.STATIC_SITE %}<a href="/seguir">Seguir um produto</a>{% endif %}
-      <a href="/ajustes" aria-label="Ajustes">⚙️ Ajustes</a>
-    </nav>
-    {% if cfg.TELEGRAM_URL %}<a href="{{ cfg.TELEGRAM_URL }}" class="tg-cta" target="_blank" rel="noopener" aria-label="Canal do {{ site_name }} no Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.3l-.4 4.1-1.6-5 10.6-6.7-8.6 7.6z"/></svg><span>@{{ cfg.TELEGRAM_URL.rsplit('/', 1)[-1] }}</span></a>{% endif %}
-    {% if cfg.INSTAGRAM_URL %}<a href="{{ cfg.INSTAGRAM_URL }}" class="ig-cta" target="_blank" rel="noopener" aria-label="Instagram do {{ site_name }}" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3z"/></svg></a>{% endif %}
-    <a href="/instalar" class="install-cta"><span aria-hidden="true">📲</span> Instalar app</a>
+    <div class="top-social">
+      {% if cfg.TELEGRAM_URL %}<a href="{{ cfg.TELEGRAM_URL }}" class="tg-cta" target="_blank" rel="noopener" aria-label="Canal do {{ site_name }} no Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.3l-.4 4.1-1.6-5 10.6-6.7-8.6 7.6z"/></svg><span>@{{ cfg.TELEGRAM_URL.rsplit('/', 1)[-1] }}</span></a>{% endif %}
+      {% if cfg.INSTAGRAM_URL %}<a href="{{ cfg.INSTAGRAM_URL }}" class="ig-cta" target="_blank" rel="noopener" aria-label="Instagram do {{ site_name }}" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.1 1.1 0 1 0 0 2.3 1.1 1.1 0 0 0 0-2.3z"/></svg></a>{% endif %}
+    </div>
   </div>
 </header>
 <div class="drawer-bg" id="menu-bg" hidden></div>
@@ -81,21 +74,24 @@
     <button type="button" class="drawer-x" id="menu-x" aria-label="Fechar o menu">✕</button>
   </div>
   <div class="drawer-body">
+    {% if cfg.TELEGRAM_URL %}<a class="dm-tg" href="{{ cfg.TELEGRAM_URL }}" target="_blank" rel="noopener">
+      <b>🔔 Alertas grátis no Telegram</b><span>As melhores promoções chegam-te ao telemóvel, sem teres de procurar.</span></a>{% endif %}
     <h3>🛒 Supermercado</h3>
-    <a class="dm" href="/"><span aria-hidden="true">✨</span> Todas as promoções</a>
-    {% for key, g in groups.items() %}<a class="dm" href="/?cat={{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
+    <a class="dm" href="/melhores"><span aria-hidden="true">⭐</span> Top 20 de hoje</a>
+    {% for key, g in groups.items() %}<a class="dm" href="/categoria/{{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
     <h3>📺 Eletrodomésticos e tecnologia</h3>
     <a class="dm" href="/tecnologia"><span aria-hidden="true">✨</span> Todas as promoções</a>
-    {% for key, g in tech_groups.items() %}<a class="dm" href="/tecnologia?cat={{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
+    {% for key, g in tech_groups.items() %}<a class="dm" href="/tecnologia/{{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
     <h3>🏪 Lojas</h3>
     {% for key, mod in stores.items() %}<a class="dm" href="/loja/{{ key }}"><span class="dot dot-{{ key }}" aria-hidden="true"></span> {{ mod.LABEL }}</a>{% endfor %}
     <h3>Mais</h3>
-    <a class="dm" href="/melhores"><span aria-hidden="true">⭐</span> Top 20 de hoje</a>
+    <a class="dm" href="/"><span aria-hidden="true">🏠</span> Início</a>
     <a class="dm" href="/lista"><span aria-hidden="true">📝</span> Lista de compras</a>
-    <a class="dm" href="/favoritos"><span aria-hidden="true">♥</span> Favoritos</a>
-    <a class="dm" href="/carrinho"><span aria-hidden="true">🛒</span> Carrinho</a>
+    <a class="dm" href="/favoritos"><span aria-hidden="true">♥</span> Favoritos <span id="fav-count" class="badge" hidden></span></a>
+    <a class="dm" href="/carrinho"><span aria-hidden="true">🛒</span> Carrinho <span id="cart-count" class="badge" hidden></span></a>
+    {% if not cfg.STATIC_SITE %}<a class="dm" href="/seguir"><span aria-hidden="true">👀</span> Seguir um produto</a>{% endif %}
     <a class="dm" href="/ajustes"><span aria-hidden="true">⚙️</span> Ajustes</a>
-    <a class="dm" href="/instalar"><span aria-hidden="true">📲</span> Instalar a app</a>
+    <a class="dm install-cta" href="/instalar"><span aria-hidden="true">📲</span> Instalar a app</a>
     <a class="dm" href="/sobre"><span aria-hidden="true">ℹ️</span> Sobre o {{ site_name }}</a>
   </div>
 </nav>

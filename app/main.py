@@ -208,22 +208,37 @@ def site_stats():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    # vista inicial: uma fila por categoria, com as melhores promoções de todos os supermercados
-    # (no máximo 4 da mesma loja por fila, para variar). Por loja: separadores /loja/<loja>.
-    # Os filtros (categoria, texto, ordem) são feitos no browser, com /dados/produtos.json.
-    sections = []
-    for key, (title, _) in GROUPS.items():
-        rows, n = query_products(deals_only=True, sec="super", cat=key, limit=80)
-        rows = mix_stores(rows, 12, 4)
-        if rows:
-            sections.append({"key": key, "label": title, "icon": ICONS.get(key, ""), "rows": rows, "total": n,
-                             "href": f"/?cat={key}"})
-    _, total = query_products(deals_only=True, sec="super", limit=1)
+    # página inicial só com destaques (supermercado e tecnologia); o resto está no menu
+    sponsored = sponsors.pick("")
     return templates.TemplateResponse(request, "index.html", {
-        "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts(), "loja": "",
-        "highlights": top_deals(n=10, per_store=2, need_image=True),
-        "sponsored": sponsors.pick(""), "sponsor_slot": True, "f": {"loja": ""},
+        "stats": site_stats(), "f": {"loja": ""},
+        # patrocínio na inicial só quando há um a sério (sem o «Queres a tua loja aqui?»)
+        "sponsored": sponsored, "sponsor_slot": bool(sponsored),
+        "hl_super": top_deals(n=12, per_store=3, need_image=True),
+        "hl_tech": top_deals("tech", n=12, per_store=12, need_image=True),
     })
+
+
+def category_page(request: Request, sec: str, key: str):
+    groups = groups_for(sec)
+    if key not in groups:
+        raise HTTPException(404, "Categoria não encontrada")
+    rows, total = query_products(deals_only=True, sec=sec, cat=key, limit=200)
+    return templates.TemplateResponse(request, "categoria.html", {
+        "products": mix_stores(rows, 48, 12), "total": total, "stats": site_stats(), "sec": sec, "cat_key": key,
+        "cat_label": groups[key][0], "cat_icon": ICONS.get(key, ""), "loja": "",
+        "sponsored": sponsors.pick("") if sec == "super" else [], "sponsor_slot": sec == "super", "f": {"loja": ""},
+    })
+
+
+@app.get("/categoria/{key}", response_class=HTMLResponse)
+def super_category(request: Request, key: str):
+    return category_page(request, "super", key)
+
+
+@app.get("/tecnologia/{key}", response_class=HTMLResponse)
+def tech_category(request: Request, key: str):
+    return category_page(request, "tech", key)
 
 
 def mix_stores(rows, n: int, per_store: int) -> list:
@@ -259,7 +274,7 @@ def tech_home(request: Request):
         rows, n = query_products(deals_only=True, sec="tech", cat=key, limit=12)
         if rows:
             sections.append({"key": key, "label": title, "icon": ICONS.get(key, ""), "rows": rows, "total": n,
-                             "href": f"/tecnologia?cat={key}"})
+                             "href": f"/tecnologia/{key}"})
     _, total = query_products(deals_only=True, sec="tech", limit=1)
     return templates.TemplateResponse(request, "tecnologia.html", {
         "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts("tech"), "loja": "",

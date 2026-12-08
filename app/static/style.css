@@ -575,3 +575,49 @@ a{color:#14703f}
 .drawer .dm:hover{background:#f3faf5}
 .drawer .dm.on{background:#e7f5ec;color:var(--brand-2)}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer-bg{transition:none}}
+
+/* ===== cabeçalho arrumado (12/2026): ☰ Menu · logótipo · pesquisa · Telegram/Instagram ===== */
+header.top .top-inner{display:flex;flex-wrap:nowrap;align-items:center;gap:14px;position:relative}
+header.top .menu-btn{order:0;flex:none;min-height:42px;padding:0 14px;font-size:15px}
+header.top .mb-ico{font-size:18px;line-height:1}
+header.top .brandbox{order:1;position:relative;flex:none}
+header.top .visit-count{position:absolute;left:46px;top:auto;bottom:-11px;margin:0}
+header.top .search{order:2;flex:1 1 auto;min-width:0;flex-basis:auto}
+header.top .top-social{order:3;flex:none;display:flex;align-items:center;gap:8px;margin-left:0}
+header.top .top-social .tg-cta{order:0;margin:0}
+header.top .top-social .ig-cta{order:0;margin:0}
+@media (max-width:720px){
+  header.top .top-inner{flex-wrap:wrap;gap:8px 10px;padding-top:8px;padding-bottom:10px}
+  header.top .menu-btn{padding:0;width:42px;min-width:42px;min-height:42px;justify-content:center}
+  header.top .mb-txt{display:none}
+  header.top .logo{font-size:18px;gap:6px}
+  header.top .logo img{width:30px;height:30px}
+  header.top .visit-count{left:40px;bottom:-10px}
+  header.top .top-social{margin-left:auto}
+  header.top .top-inner{column-gap:8px}
+  header.top .top-social{gap:6px}
+  header.top .top-social .tg-cta{padding:7px 9px;font-size:12px;gap:4px}
+  header.top .top-social .tg-cta svg{width:15px;height:15px}
+  header.top .top-social .ig-cta{width:36px;height:36px}
+  header.top .search{order:4;flex:1 1 100%;margin-top:4px}
+}
+@media (max-width:384px){header.top .top-social .tg-cta span{display:none}}
+
+/* ---- menu: destaque do Telegram e contadores ---- */
+.dm-tg{display:flex;flex-direction:column;gap:3px;margin:10px 6px 4px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1677ab,#229ed9);
+  color:#fff;text-decoration:none;box-shadow:0 3px 12px rgba(22,119,171,.35)}
+.dm-tg b{font-size:15px}
+.dm-tg span{font-size:13px;opacity:.95}
+.drawer .dm .badge{margin-left:auto}
+
+/* ---- página inicial: só destaques ---- */
+.hl-more{text-align:right;margin:6px 2px 0;font-weight:700}
+.hl-more a{color:var(--brand-2);text-decoration:none}
+.home-tg{display:flex;align-items:center;gap:14px;margin:22px 0 8px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#1677ab,#229ed9);color:#fff}
+.home-tg .ht-ico{font-size:34px;line-height:1}
+.home-tg h2{margin:0 0 3px;font-size:18px}
+.home-tg p{margin:0;font-size:14px;opacity:.95}
+.home-tg .btn{margin-left:auto;background:#fff;color:#12628d;white-space:nowrap;font-weight:800}
+@media (max-width:720px){.home-tg{flex-wrap:wrap}.home-tg .btn{margin-left:0;width:100%;text-align:center}}
+.home-hint{text-align:center;color:var(--muted);margin:18px 0 6px}
+.link-btn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand-2);cursor:pointer;text-decoration:underline}
