@@ -69,7 +69,7 @@ ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "ca-pub-6729579815744529")
 
 # Apoiar o PromoBot (donativos). Os botões só aparecem se estiverem preenchidos.
 SUPPORT_URL = os.environ.get("SUPPORT_URL", "")  # ex.: https://ko-fi.com/promobot ou https://buymeacoffee.com/promobot
-SUPPORT_LABEL = os.environ.get("SUPPORT_LABEL", "Oferece um café ao PromoBot")
+SUPPORT_LABEL = os.environ.get("SUPPORT_LABEL", "Apoiar no Ko-fi")
 SUPPORT_MBWAY = os.environ.get("SUPPORT_MBWAY", "")  # número MB WAY (opcional; fica público na página Apoiar)
 
 # Patrocínios: lista de destaques pagos num ficheiro JSON (ver patrocinios.exemplo.json)
