@@ -16,7 +16,7 @@
       if (localStorage.getItem('pb-nao-contar') || sessionStorage.getItem('pb-contado')) mode = 'get';
       if (location.hostname !== 'promobot.store') mode = 'get';
     } catch (e) { mode = 'get'; }
-    fetch(`${API}/${mode}/${KEY}`, { cache: 'no-store' })
+    fetch(`${API}/${mode}/${KEY}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d) return;
