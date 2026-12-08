@@ -9,7 +9,9 @@
     <p>O {{ site_name }} é grátis para toda a gente e queremos que continue assim. Mas o robô precisa de um servidor ligado dia e noite, de domínio e de manutenção sempre que uma loja muda o site. Se a app te ajudou a poupar, um pequeno apoio ajuda a mantê-la viva.</p>
     {% if cfg.SUPPORT_URL or cfg.SUPPORT_MBWAY %}
     <div class="support-ways">
-      {% if cfg.SUPPORT_URL %}<a class="btn big" href="{{ cfg.SUPPORT_URL }}" target="_blank" rel="noopener">☕ {{ cfg.SUPPORT_LABEL }}</a>{% endif %}
+      {% if cfg.SUPPORT_URL %}<a class="btn big" href="{{ cfg.SUPPORT_URL }}" target="_blank" rel="noopener">☕ {{ cfg.SUPPORT_LABEL }}</a>
+      <p class="small muted pay-ways">MB WAY · Multibanco · cartão · Apple Pay · Google Pay. Escolhes o valor, a partir de 1 €.</p>{% endif %}
+      {% if cfg.SUPPORT_KOFI_URL %}<p class="small">Preferes o Ko-fi? <a href="{{ cfg.SUPPORT_KOFI_URL }}" target="_blank" rel="noopener">Apoiar no Ko-fi</a></p>{% endif %}
       {% if cfg.SUPPORT_MBWAY %}
       <div class="mbway">
         <span class="mb-logo">MB WAY</span>

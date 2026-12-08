@@ -27,8 +27,9 @@ env:
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
   CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
-  # donativos: link da página Ko-fi (variável do repositório SUPPORT_URL)
+  # donativos: link de pagamento Stripe (MB WAY, Multibanco, cartão) e, em alternativa, o Ko-fi
   SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+  SUPPORT_KOFI_URL: ${{ vars.SUPPORT_KOFI_URL }}
 
 jobs:
   robo:
