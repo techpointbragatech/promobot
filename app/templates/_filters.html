@@ -1,8 +1,12 @@
 {# Filtros feitos no browser (sem servidor). data-loja limita a um supermercado. #}
 <div class="filters" id="deal-filters" data-loja="{{ loja }}" data-sec="{{ sec if sec is defined and sec else 'super' }}">
-  <div class="chips" role="group" aria-label="Categorias">
-    <button type="button" class="chip on" data-cat="">Tudo</button>
-    {% for key, g in groups.items() %}<button type="button" class="chip" data-cat="{{ key }}">{{ g[0] }}</button>{% endfor %}
+  {% set _tech = sec is defined and sec == 'tech' %}
+  <h2 class="cat-title">Categorias</h2>
+  <div class="chips cat-menu" role="group" aria-label="Categorias">
+    <button type="button" class="chip on" data-cat=""><span class="ci" aria-hidden="true">✨</span>Tudo</button>
+    {% for key, g in groups.items() %}<button type="button" class="chip" data-cat="{{ key }}"><span class="ci" aria-hidden="true">{{ icons.get(key, '🏷️') }}</span>{{ g[0] }}</button>{% endfor %}
+    {% if _tech %}<a class="chip cat-link" href="/"><span class="ci" aria-hidden="true">🛒</span>Supermercado</a>
+    {% else %}<a class="chip cat-link" href="/tecnologia"><span class="ci" aria-hidden="true">📺</span>Tecnologia</a>{% endif %}
   </div>
   <div class="row">
     <input type="search" id="f-q" placeholder="Filtrar promoções…" aria-label="Filtrar promoções">

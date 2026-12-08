@@ -53,6 +53,37 @@
       if (window.Fav) Fav.refresh(el);
       if (window.Cart) Cart.refresh();
     },
+    // quão bem o nome corresponde ao que se escreveu: 0 = começa pela palavra (ex.: «Leite ...»), 1 = nas
+    // primeiras palavras do nome, 2 = noutro sítio («Bolacha com leite»)
+    rank(p, words) {
+      const n = norm(p.n);
+      if (n.startsWith(words[0])) return 0;
+      if (n.split(/\s+/).slice(0, 3).some(w => w.startsWith(words[0]))) return 1;
+      return 2;
+    },
+    words: q => norm(q).split(/\s+/).filter(Boolean).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)),
+    // o melhor produto de cada loja para o que se procura (lista de compras e pesquisa).
+    // Compara pelo preço por kg/L/un quando a maioria tem a mesma unidade; senão, pelo preço.
+    // onlySuper: só supermercados (a lista de compras não mete eletrodomésticos)
+    bestPerStore(d, q, stores, onlySuper) {
+      const words = PB.words(q);  // «bananas» também encontra «banana»
+      if (!words.length) return {};
+      const cands = d.produtos.filter(p => (!onlySuper || !p.x) && stores.includes(p.s) && words.every(w => p.t.includes(w)));
+      if (!cands.length) return {};
+      const best = Math.min(...cands.map(p => PB.rank(p, words)));
+      const good = cands.filter(p => PB.rank(p, words) === best);
+      const units = {};
+      good.forEach(p => { if (p.uu) units[p.uu] = (units[p.uu] || 0) + 1; });
+      const unit = Object.keys(units).sort((a, b) => units[b] - units[a])[0];
+      const byUnit = unit && units[unit] >= good.length / 2;
+      const val = p => (byUnit ? (p.uu === unit ? p.uv : Infinity) : p.p);
+      const res = {};
+      good.forEach(p => { if (!res[p.s] || val(p) < val(res[p.s]) || (val(p) === val(res[p.s]) && p.p < res[p.s].p)) res[p.s] = p; });
+      Object.keys(res).forEach(s => { if (val(res[s]) === Infinity) delete res[s]; });
+      Object.defineProperty(res, 'byUnit', { value: byUnit ? unit : null });
+      Object.defineProperty(res, 'val', { value: val });
+      return res;
+    },
     // pesquisa sem acentos: todas as palavras têm de aparecer
     match(p, q) {
       const words = norm(q).split(/\s+/).filter(Boolean);

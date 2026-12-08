@@ -15,35 +15,6 @@
     return box.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 60);
   }
 
-  // quão bem o nome corresponde ao que se escreveu: 0 = começa pela palavra (ex.: «Leite ...»), 1 = nas
-  // primeiras palavras do nome, 2 = noutro sítio («Bolacha com leite»)
-  function rank(p, words) {
-    const n = norm(p.n);
-    if (n.startsWith(words[0])) return 0;
-    if (n.split(/\s+/).slice(0, 3).some(w => w.startsWith(words[0]))) return 1;
-    return 2;
-  }
-
-  // o melhor produto de cada loja para uma linha da lista
-  function bestPerStore(d, q, stores) {
-    // «bananas» também encontra «banana» (plural -> singular)
-    const words = norm(q).split(/\s+/).filter(Boolean).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
-    const cands = d.produtos.filter(p => !p.x && stores.includes(p.s) && words.every(w => p.t.includes(w)));
-    if (!cands.length) return {};
-    const best = Math.min(...cands.map(p => rank(p, words)));
-    const good = cands.filter(p => rank(p, words) === best);
-    // compara pelo preço por kg/L/un quando a maioria tem a mesma unidade; senão, pelo preço
-    const units = {};
-    good.forEach(p => { if (p.uu) units[p.uu] = (units[p.uu] || 0) + 1; });
-    const unit = Object.keys(units).sort((a, b) => units[b] - units[a])[0];
-    const byUnit = unit && units[unit] >= good.length / 2;
-    const val = p => (byUnit ? (p.uu === unit ? p.uv : Infinity) : p.p);
-    const res = {};
-    good.forEach(p => { if (!res[p.s] || val(p) < val(res[p.s]) || (val(p) === val(res[p.s]) && p.p < res[p.s].p)) res[p.s] = p; });
-    Object.keys(res).forEach(s => { if (val(res[s]) === Infinity) delete res[s]; });
-    return res;
-  }
-
   async function run() {
     const list = items();
     try { localStorage.setItem(K, box.value); } catch (e) { /* modo privado */ }
@@ -52,7 +23,7 @@
     let d;
     try { d = await PB.load(); } catch (e) { out.innerHTML = '<p class="muted">Sem ligação. Tenta outra vez daqui a pouco.</p>'; return; }
     const stores = Object.keys(d.lojas).filter(s => !window.Prefs || Prefs.allows(s));
-    const rows = list.map(q => ({ q, by: bestPerStore(d, q, stores) }));
+    const rows = list.map(q => ({ q, by: PB.bestPerStore(d, q, stores, true) }));
 
     // total por loja (só conta o que a loja tem)
     const tot = stores.map(s => {

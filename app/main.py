@@ -56,6 +56,10 @@ TECH_GROUPS = {
     "casa": ("Casa e cuidado pessoal", ["Aspira", "Ferro", "Engomar", "Secador", "Barbear", "Depila", "Alisador",
                                         "Escova", "Balanca", "Limpeza", "Robot"]),
 }
+# ícones do menu de categorias
+ICONS = {"frescos": "🥩", "laticinios": "🥛", "mercearia": "🥫", "bebidas": "🍷", "congelados": "🧊", "limpeza": "🧽",
+         "higiene": "🧴", "bebe": "🍼", "animais": "🐾", "casa": "🏠", "clima": "❄️", "grandes": "🧺", "cozinha": "☕",
+         "tv": "📺", "telemoveis": "📱", "informatica": "💻", "gaming": "🎮"}
 SORTS = {
     "desconto": "discount_pct DESC",
     "recentes": "deal_since DESC, discount_pct DESC",
@@ -144,7 +148,7 @@ def group_of(text: str | None, sec: str = "super") -> str:
 templates.env.filters["euro"] = euro
 templates.env.filters["ago"] = ago_tag
 templates.env.filters["group"] = group_of
-templates.env.globals.update(site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config,
+templates.env.globals.update(icons=ICONS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config,
                              current_year=datetime.now().year)
 
 
@@ -214,6 +218,7 @@ def home(request: Request):
         total += stotal
     return templates.TemplateResponse(request, "index.html", {
         "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts(), "loja": "",
+        "highlights": top_deals(n=10, per_store=2, need_image=True),
         "sponsored": sponsors.pick(""), "sponsor_slot": True, "f": {"loja": ""},
     })
 
@@ -243,6 +248,7 @@ def tech_home(request: Request):
     return templates.TemplateResponse(request, "tecnologia.html", {
         "sections": sections, "total": total, "stats": site_stats(), "store_tabs": store_counts("tech"), "loja": "",
         "sec": "tech", "groups": TECH_GROUPS, "f": {"loja": ""},
+        "highlights": top_deals("tech", n=10, per_store=10, need_image=True),
     })
 
 
@@ -409,21 +415,27 @@ def settings(request: Request):
     return templates.TemplateResponse(request, "ajustes.html", {"stats": site_stats()})
 
 
+def top_deals(sec: str = "super", n: int = 20, per_store: int = 5, need_image: bool = False) -> list:
+    """Maiores descontos verdadeiros, no máximo `per_store` por loja (para variar)."""
+    keys = in_section(sec)
+    rows = db.get().execute(
+        f"""SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 15
+           AND store IN ({",".join("?" * len(keys))}) {"AND image IS NOT NULL" if need_image else ""}
+           ORDER BY lowest_ever DESC, discount_pct DESC LIMIT 400""", keys).fetchall()
+    per, out = defaultdict(int), []
+    for r in sorted(rows, key=lambda r: -(r["discount_pct"] or 0)):
+        if per[r["store"]] < per_store:
+            per[r["store"]] += 1
+            out.append(r)
+        if len(out) == n:
+            break
+    return out
+
+
 @app.get("/melhores", response_class=HTMLResponse)
 def best_deals(request: Request):
     """Top 20: maiores descontos verdadeiros, no máximo 5 por loja, para ninguém ter de procurar."""
-    rows = db.get().execute(
-        f"""SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 15
-           AND store IN ({",".join("?" * len(in_section("super")))})
-           ORDER BY lowest_ever DESC, discount_pct DESC LIMIT 400""", in_section("super")).fetchall()
-    per, out = defaultdict(int), []
-    for r in sorted(rows, key=lambda r: -(r["discount_pct"] or 0)):
-        if per[r["store"]] < 5:
-            per[r["store"]] += 1
-            out.append(r)
-        if len(out) == 20:
-            break
-    return templates.TemplateResponse(request, "melhores.html", {"products": out, "stats": site_stats()})
+    return templates.TemplateResponse(request, "melhores.html", {"products": top_deals(), "stats": site_stats()})
 
 
 @app.get("/sobre", response_class=HTMLResponse)

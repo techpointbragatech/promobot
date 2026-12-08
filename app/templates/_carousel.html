@@ -1,0 +1,28 @@
+{# Carrossel de destaques: anda sozinho, pára quando lhe tocas; sem animação para quem a desligou no sistema #}
+{% if highlights %}
+<section class="hl" aria-roledescription="carrossel" aria-label="Destaques de hoje">
+  <header class="hl-head">
+    <h2>🔥 Destaques de hoje</h2>
+    <div class="hl-nav">
+      <button type="button" class="hl-btn" data-dir="-1" aria-label="Destaque anterior">‹</button>
+      <button type="button" class="hl-btn" data-dir="1" aria-label="Destaque seguinte">›</button>
+    </div>
+  </header>
+  <div class="hl-track" tabindex="0">
+    {% for p in highlights %}
+    <a class="hl-slide" href="/produto/{{ p.id }}" aria-roledescription="destaque" aria-label="{{ loop.index }} de {{ highlights|length }}: {{ p.name }}">
+      <span class="hl-img"><img src="{{ p.image }}" alt="" {% if loop.index > 2 %}loading="lazy" {% endif %}referrerpolicy="no-referrer"></span>
+      <span class="hl-info">
+        <span class="hl-pct">-{{ p.discount_pct|round|int }}%</span>
+        <span class="store store-{{ p.store }}">{{ store_label(p.store) }}</span>
+        <span class="hl-name">{{ p.name }}</span>
+        <span class="hl-prices"><b>{{ p.price|euro }}</b>{% if p.old_price %} <s>{{ p.old_price|euro }}</s>{% elif p.median30 and p.median30 > p.price %} <s>{{ p.median30|euro }}</s>{% endif %}</span>
+        {% if p.lowest_ever %}<span class="tag good">⭐ Mais baixo de sempre</span>{% endif %}
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="hl-dots" aria-hidden="true">{% for p in highlights %}<i></i>{% endfor %}</div>
+</section>
+<script src="/static/carousel.js?v=1" defer></script>
+{% endif %}

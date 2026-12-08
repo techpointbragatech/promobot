@@ -500,3 +500,50 @@ a{color:#14703f}
 .store-radiopopular{background:#fff1e6;color:#a3360a}
 .stab-radiopopular.on{background:#c2410c;border-color:#c2410c}
 .dot-radiopopular{background:#c2410c}
+
+/* ---- menu de categorias (ícones) ---- */
+.cat-title{font-size:16px;margin:14px 0 8px}
+.cat-menu{gap:10px;padding:2px 2px 10px}
+.cat-menu .chip{flex-direction:column;gap:4px;min-width:84px;min-height:78px;padding:10px 8px;border-radius:16px;justify-content:center;
+  font-size:12.5px;font-weight:600;line-height:1.15;white-space:normal;text-align:center;cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .12s,box-shadow .12s}
+.cat-menu .chip .ci{font-size:24px;line-height:1}
+.cat-menu .chip:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.cat-menu .chip.on{box-shadow:0 3px 12px rgba(20,112,63,.3)}
+.cat-menu .cat-link{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+@media (min-width:1100px){.cat-menu{overflow:visible}.cat-menu .chip{flex:1 1 0;min-width:0}}
+
+/* ---- carrossel de destaques ---- */
+.hl{margin:10px 0 6px}
+.hl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hl-head h2{font-size:18px;margin:0}
+.hl-nav{display:flex;gap:6px}
+.hl-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.hl-btn:hover{background:#f3faf5}
+.hl-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 28px)/3);column-gap:14px;overflow-x:auto;
+  scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;outline-offset:3px}
+.hl-track::-webkit-scrollbar{display:none}
+.hl-slide{scroll-snap-align:start;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:12px;text-decoration:none;color:var(--ink);min-height:150px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.hl-img{position:relative;flex:none;width:42%;aspect-ratio:1;background:#fff;border-radius:12px;overflow:hidden}
+.hl-img img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.hl-info{display:flex;flex-direction:column;gap:5px;min-width:0;align-items:flex-start}
+.hl-pct{background:var(--hot);color:#fff;font-weight:800;font-size:18px;padding:3px 9px;border-radius:9px}
+.hl-name{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hl-prices b{font-size:20px}
+.hl-prices s{color:var(--muted);font-size:14px}
+.hl-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.hl-dots i{width:7px;height:7px;border-radius:50%;background:#cfd8d2;transition:all .25s}
+.hl-dots i.on{width:20px;border-radius:4px;background:var(--brand-2)}
+@media (max-width:1100px){.hl-track{grid-auto-columns:calc((100% - 14px)/2)}}
+@media (max-width:720px){.hl-track{grid-auto-columns:88%;column-gap:10px}.hl-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.hl-dots i{transition:none}}
+
+/* ---- pesquisa: onde é mais barato ---- */
+.cheap-box{background:#fff;border:2px solid #cfe3d6;border-radius:18px;padding:14px 16px;margin:6px 0 16px}
+.cheap-box h2{font-size:18px;margin:0 0 6px}
+.cheap-win{margin:0 0 10px;font-size:15px}
+.cheap-box .lista-items{margin:0}
+.cheap-box .li{border:0;padding:0;background:none;box-shadow:none}
+.s-bar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.s-bar select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff}

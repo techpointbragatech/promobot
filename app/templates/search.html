@@ -3,7 +3,16 @@
 {% block page %}pesquisa{% endblock %}
 {% block content %}
 <h1 class="h" id="s-title">Pesquisa</h1>
-<p class="count" id="s-count">Escreve o que procuras na caixa de pesquisa, lá em cima.</p>
+<p class="count" id="s-count">Escreve o que procuras na caixa de pesquisa, lá em cima, e vê em que loja fica mais barato.</p>
+<div id="s-cheap"></div>
+<div class="s-bar" id="s-bar" hidden>
+  <label for="s-sort" class="muted small">Ordenar</label>
+  <select id="s-sort">
+    <option value="barato">Mais barato primeiro</option>
+    <option value="promo">Promoções primeiro</option>
+    <option value="desconto">Maior desconto</option>
+  </select>
+</div>
 <div class="grid" id="s-grid"></div>
 <p class="center"><button type="button" class="btn ghost" id="s-more" hidden>Mostrar mais</button></p>
 <div class="empty" id="s-empty" hidden><h2>Nada encontrado</h2>
@@ -14,19 +23,54 @@
   const input = document.querySelector('.search input');
   if (input) input.value = q;
   if (!q) return;
+  const { esc, euro } = PB;
   document.getElementById('s-title').textContent = `Resultados para «${q}»`;
   document.title = q + ' · {{ site_name }}';
   const count = document.getElementById('s-count'), grid = document.getElementById('s-grid'), more = document.getElementById('s-more');
+  const sort = document.getElementById('s-sort');
   count.textContent = 'A procurar…';
   let d;
   try { d = await PB.load(); } catch (e) { count.textContent = 'Sem ligação. Tenta outra vez daqui a pouco.'; return; }
-  const list = d.produtos.filter(p => PB.match(p, q))
-    .sort((a, b) => (b.d || 0) - (a.d || 0) || (b.pct || 0) - (a.pct || 0) || a.n.localeCompare(b.n));
-  count.textContent = `${list.length} produto${list.length === 1 ? '' : 's'} · as promoções aparecem primeiro`;
-  document.getElementById('s-empty').hidden = list.length > 0;
-  let shown = 96;
+
+  // 🏆 onde é mais barato: o produto que melhor corresponde, em cada loja
+  const best = PB.bestPerStore(d, q, Object.keys(d.lojas), false);
+  const ranked = Object.values(best).sort((a, b) => best.val(a) - best.val(b) || a.p - b.p);
+  const unitLbl = { kg: 'kg', L: 'L', un: 'un' };
+  if (ranked.length) {
+    const top = ranked[0];
+    const save = ranked.length > 1 ? best.val(ranked[ranked.length - 1]) - best.val(top) : 0;
+    document.getElementById('s-cheap').innerHTML = `<section class="cheap-box">
+      <h2>🏆 Onde é mais barato</h2>
+      <p class="cheap-win">${ranked.length > 1 ? 'Mais barato' : 'Só encontrado'} no <b>${esc(PB.label(top.s))}</b>:
+        <a href="/produto/${top.id}">${esc(top.n)}</a> a <b>${euro(top.p)}</b>${best.byUnit && top.uv ? ` (${euro(top.uv)}/${unitLbl[top.uu] || top.uu})` : ''}</p>
+      ${ranked.length > 1 ? `<div class="lista-items"><div class="li">` + ranked.map((p, i) => `<a class="li-row${i === 0 ? ' best' : ''}" href="/produto/${p.id}">
+        <span class="store store-${esc(p.s)}">${esc(PB.label(p.s))}</span>
+        <span class="li-name">${esc(p.n)}${p.d ? ` <span class="tag good">-${p.pct}%</span>` : ''}</span>
+        <span class="li-price"><b>${euro(p.p)}</b>${p.uv ? `<small>${euro(p.uv)}/${unitLbl[p.uu] || p.uu}</small>` : ''}</span></a>`).join('') + `</div></div>` : ''}
+      <p class="muted small">${best.byUnit ? 'Comparado pelo preço por ' + (unitLbl[best.byUnit] || best.byUnit) + ', para tamanhos diferentes contarem igual.' : 'Comparado pelo preço.'}
+        ${save >= 0.05 ? ` Entre a loja mais barata e a mais cara vão <b>${euro(save)}</b>${best.byUnit ? '/' + (unitLbl[best.byUnit] || best.byUnit) : ''}.` : ''}
+        Para afinar, escreve mais palavras (ex.: «leite meio gordo»).</p>
+    </section>`;
+  }
+
+  const words = PB.words(q);
+  const all = d.produtos.filter(p => PB.match(p, q) || words.every(w => p.t.includes(w)));
+  const unitOrPrice = p => (best.byUnit && p.uu === best.byUnit ? p.uv : p.p);
+  function sorted() {
+    const l = all.slice();
+    if (sort.value === 'promo') l.sort((a, b) => (b.d || 0) - (a.d || 0) || (b.pct || 0) - (a.pct || 0) || a.p - b.p);
+    else if (sort.value === 'desconto') l.sort((a, b) => (b.pct || 0) - (a.pct || 0) || a.p - b.p);
+    // mais barato, mas primeiro o que é mesmo o produto procurado («Leite ...» antes de «Bolacha com leite»)
+    else l.sort((a, b) => PB.rank(a, words) - PB.rank(b, words) || unitOrPrice(a) - unitOrPrice(b));
+    return l;
+  }
+  let list = sorted(), shown = 96;
+  count.textContent = `${all.length} produto${all.length === 1 ? '' : 's'} em ${new Set(all.map(p => p.s)).size} loja${new Set(all.map(p => p.s)).size === 1 ? '' : 's'}`;
+  document.getElementById('s-empty').hidden = all.length > 0;
+  document.getElementById('s-bar').hidden = all.length < 2;
   const draw = () => { PB.render(grid, list.slice(0, shown)); more.hidden = list.length <= shown; };
   more.onclick = () => { shown += 96; draw(); };
+  sort.onchange = () => { list = sorted(); shown = 96; draw(); };
   draw();
 })();
 </script>

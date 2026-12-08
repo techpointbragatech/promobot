@@ -404,6 +404,8 @@ def test_radiopopular_and_tech_section():
     with TestClient(app) as client:
         home = client.get("/").text
         assert "Café Delta" in home and "Bosch" not in home and 'href="/tecnologia"' in home
+        assert 'class="hl-slide"' not in home  # destaques só com imagem
+        assert 'class="chips cat-menu"' in home and "🥛" in home  # menu de categorias com ícones
         page = client.get("/tecnologia").text
         assert "Combinado Bosch" in page and "Café Delta" not in page and "Grandes eletrodomésticos" in page
         assert "Combinado Bosch" in client.get("/loja/radiopopular").text
