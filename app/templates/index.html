@@ -2,6 +2,19 @@
 {% block content %}
 <script>/* ligações antigas: /?cat=frescos -> /categoria/frescos */ (function () { const c = new URLSearchParams(location.search).get('cat'); if (c && /^[a-z]+$/.test(c)) location.replace('/categoria/' + c); })();</script>
 <h1 class="sr-only">{{ site_name }}: promoções verdadeiras nos supermercados</h1>
+{% if cfg.SUPPORT_URL %}
+<section class="home-support" id="home-support">
+  <span class="hs-ico" aria-hidden="true">☕</span>
+  <div class="hs-txt"><b>O {{ site_name }} é grátis e queremos que continue.</b>
+    <span>Um café ajuda a pagar o servidor e a manutenção do robô.</span></div>
+  <a class="btn hs-btn" href="{{ cfg.SUPPORT_URL }}" target="_blank" rel="noopener">Apoiar ☕</a>
+  <button type="button" class="hs-x" id="hs-x" aria-label="Esconder o pedido de apoio">✕</button>
+</section>
+<script>(function () { /* quem fechar não volta a ver durante 30 dias */
+  try { const t = +localStorage.getItem('pb-apoio-x') || 0; if (Date.now() - t < 30 * 864e5) document.getElementById('home-support').hidden = true; } catch (e) {}
+  document.getElementById('hs-x').onclick = () => { document.getElementById('home-support').hidden = true; try { localStorage.setItem('pb-apoio-x', Date.now()); } catch (e) {} };
+})();</script>
+{% endif %}
 {% with hl=hl_super, hl_title="🛒 Destaques do supermercado", hl_more="/melhores", hl_more_label="Ver o Top 20" %}{% include "_carousel.html" %}{% endwith %}
 {% include "_sponsored.html" %}
 {% if not hl_super %}
