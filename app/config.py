@@ -44,6 +44,9 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")  # ex.: @promobot_pt
 # link público do canal, mostrado no site (por omissão, a partir do @nome do canal)
 TELEGRAM_URL = os.environ.get("TELEGRAM_URL", "") or (
     f"https://t.me/{TELEGRAM_CHAT_ID.lstrip('@')}" if TELEGRAM_CHAT_ID.startswith("@") else "")
+# alertas por produto (mensagens privadas do bot): chave para cifrar os números das conversas
+ALERTS_KEY = os.environ.get("ALERTS_KEY", "")
+TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
 TELEGRAM_MIN_DISCOUNT_PCT = _float("TELEGRAM_MIN_DISCOUNT_PCT", 25.0)
 TELEGRAM_MAX_PER_CYCLE = _int("TELEGRAM_MAX_PER_CYCLE", 15)
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://promobot.store")  # endereço público da app

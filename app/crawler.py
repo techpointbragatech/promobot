@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from . import config, db, deals, notify, repo
+from . import alertas, config, db, deals, notify, repo
 from .fetcher import BlockedByRobots, Fetcher
 from .parsers import generic
 from .stores import STORES
@@ -162,6 +162,7 @@ def run_cycle() -> dict | None:
         _safe(refresh_user_products, touched, stats)
         deals.recompute(list(touched))
         _safe(notify.send_new_deals)
+        _safe(alertas.run)
     finally:
         note = "; ".join(f"{k}: {v}" for k, v in status["stores"].items())
         with db.tx() as c:

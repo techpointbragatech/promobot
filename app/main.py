@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import hmac
 
-from . import compare, config, crawler, db, sponsors
+from . import alertas, compare, config, crawler, db, sponsors
 from .repo import normalize
 from .charts import price_chart_svg
 from .stores import STORES, label
@@ -126,7 +126,7 @@ def group_of(text: str | None) -> str:
 templates.env.filters["euro"] = euro
 templates.env.filters["ago"] = ago_tag
 templates.env.filters["group"] = group_of
-templates.env.globals.update(icons=ICONS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config,
+templates.env.globals.update(icons=ICONS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config, tg_bot=alertas.bot_username,
                              current_year=datetime.now().year)
 
 

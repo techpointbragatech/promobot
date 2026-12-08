@@ -393,3 +393,69 @@ def test_radiopopular_removed():
         assert "/tecnologia" not in home and 'href="/categoria/frescos"' in home
         assert client.get("/tecnologia").status_code == 404
         assert "tecnologia" not in client.get("/dados/produtos.json").json()
+
+
+def test_telegram_product_alerts(monkeypatch):
+    """«Avisa-me quando baixar»: o bot regista o pedido, guarda a conversa cifrada e avisa quando o preço desce."""
+    import json as _json
+
+    import httpx
+
+    from app import alertas, config
+    monkeypatch.setattr(config, "TELEGRAM_BOT_TOKEN", "123:abc")
+    monkeypatch.setattr(config, "ALERTS_KEY", "")
+    monkeypatch.setattr(config, "PUBLIC_BASE_URL", "https://promobot.store")
+    db.set_connection(db.connect(":memory:"))
+    pid = repo.upsert(ProductItem(store="lidl", url="https://www.lidl.pt/p/1", name="Azeite <Virgem>", price=5.0))
+    deals.recompute([pid])
+
+    sent = []
+    updates = [{"update_id": 7, "message": {"chat": {"id": 555, "type": "private"}, "text": f"/start p{pid}"}},
+               {"update_id": 8, "message": {"chat": {"id": -100, "type": "channel"}, "text": "/start p1"}}]
+
+    def handler(req: httpx.Request):
+        if req.url.path.endswith("/getUpdates"):
+            off = req.url.params.get("offset")
+            return httpx.Response(200, json={"ok": True, "result": [] if off else updates})
+        if req.url.path.endswith("/sendMessage"):
+            from urllib.parse import parse_qs
+            sent.append({k: v[0] for k, v in parse_qs(req.content.decode()).items()})
+            return httpx.Response(200, json={"ok": True})
+        return httpx.Response(404)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert alertas.process_updates(client) == 1
+    assert "Combinado" in sent[0]["text"] and "Azeite &lt;Virgem&gt;" in sent[0]["text"] and sent[0]["chat_id"] == "555"
+    row = db.get().execute("SELECT * FROM watch").fetchone()
+    assert "555" not in row["chat_enc"] and "555" not in row["chat_hash"]  # nunca em claro
+    assert alertas.decrypt_chat(row["chat_enc"]) == "555" and row["price"] == 5.0
+    assert db.get().execute("SELECT value FROM meta WHERE key='tg_offset'").fetchone()[0] == "8"
+
+    assert alertas.check_drops(client) == 0  # preço igual: não avisa
+    repo.upsert(ProductItem(store="lidl", url="https://www.lidl.pt/p/1", name="Azeite <Virgem>", price=3.99))
+    deals.recompute([pid])
+    assert alertas.check_drops(client) == 1
+    assert "Baixou" in sent[-1]["text"] and "3,99" in sent[-1]["text"] and sent[-1]["chat_id"] == "555"
+    assert alertas.check_drops(client) == 0  # só avisa uma vez por descida
+
+    assert "Azeite" in alertas.handle(555, "/lista")
+    assert "Cancelei 1 aviso" in alertas.handle(555, "/parar")
+    assert db.get().execute("SELECT COUNT(*) FROM watch").fetchone()[0] == 0
+    _json.dumps(sent)
+
+
+def test_product_page_share_and_seo(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import alertas, config
+    from app.main import app
+    monkeypatch.setattr(config, "TELEGRAM_BOT_USERNAME", "promobot_alertas_bot")
+    db.set_connection(db.connect(":memory:"))
+    pid = repo.upsert(ProductItem(store="lidl", url="https://www.lidl.pt/p/1", name="Azeite", price=5.0, old_price=7.0))
+    deals.recompute([pid])
+    with TestClient(app) as client:
+        html = client.get(f"/produto/{pid}").text
+    assert '"@type": "Product"' in html and '"priceCurrency": "EUR"' in html
+    assert "https://wa.me/?text=" in html
+    assert f"https://t.me/promobot_alertas_bot?start=p{pid}" in html
+    assert alertas.bot_username() == "promobot_alertas_bot"

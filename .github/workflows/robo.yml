@@ -26,6 +26,8 @@ env:
   # canal de Telegram (opcional): o token do bot é um segredo do repositório; o canal é uma variável
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
+  # alertas por produto: chave que cifra os números das conversas guardados na base de dados (pública)
+  ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
   CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
   # donativos: link de pagamento Stripe (MB WAY, Multibanco, cartão) e, em alternativa, o Ko-fi
   SUPPORT_URL: ${{ vars.SUPPORT_URL }}

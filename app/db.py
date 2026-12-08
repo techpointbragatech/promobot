@@ -56,6 +56,17 @@ CREATE TABLE IF NOT EXISTS alerts_sent (
     PRIMARY KEY (product_id, price)
 );
 
+-- alertas por produto no Telegram: o número da conversa vai cifrado (a base de dados é pública)
+CREATE TABLE IF NOT EXISTS watch (
+    chat_hash  TEXT NOT NULL,
+    chat_enc   TEXT NOT NULL,
+    product_id INTEGER NOT NULL,
+    price      REAL,
+    ts         TEXT NOT NULL,
+    PRIMARY KEY (chat_hash, product_id)
+);
+CREATE INDEX IF NOT EXISTS idx_watch_product ON watch(product_id);
+
 CREATE TABLE IF NOT EXISTS sources (
     url          TEXT PRIMARY KEY,
     store        TEXT NOT NULL,
