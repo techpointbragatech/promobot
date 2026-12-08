@@ -37,8 +37,16 @@ def build(out: Path) -> int:
     config.STATIC_SITE = True
     from fastapi.testclient import TestClient
 
-    from . import db
+    from anyio.from_thread import start_blocking_portal
+
+    from . import compare, db, main
     from .main import app, store_counts
+
+    # durante a publicação os dados não mudam: estatísticas e índice de comparação calculados uma vez
+    # (antes, cada uma das ~30 mil páginas de produto voltava a percorrer a tabela inteira)
+    real_stats, real_matcher = main.site_stats, compare.matcher
+    stats, m = real_stats(), real_matcher(db.get())
+    main.site_stats, compare.matcher = (lambda: stats), (lambda conn: m)
 
     out.mkdir(parents=True, exist_ok=True)
     client = TestClient(app)  # sem «with»: não arranca o agendador do robô
@@ -46,14 +54,19 @@ def build(out: Path) -> int:
     urls = PAGES + [f"/loja/{s['key']}" for s in store_counts(None)] + [f"/produto/{i}" for i in ids] + FILES
 
     t0, n = time.time(), 0
-    for url in urls:
-        r = client.get(url)
-        if r.status_code not in (200, 404):
-            raise RuntimeError(f"{url} respondeu {r.status_code}")
-        path = target(out, url)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(r.content)
-        n += 1
+    try:
+        with start_blocking_portal(**client.async_backend) as portal:
+            client.portal = portal  # um só ciclo de eventos para todas as páginas
+            for url in urls:
+                r = client.get(url)
+                if r.status_code not in (200, 404):
+                    raise RuntimeError(f"{url} respondeu {r.status_code}")
+                path = target(out, url)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(r.content)
+                n += 1
+    finally:
+        main.site_stats, compare.matcher = real_stats, real_matcher
 
     # ficheiros fixos (css, js, ícones)
     shutil.copytree(Path(__file__).parent / "static", out / "static", dirs_exist_ok=True)
