@@ -325,6 +325,8 @@ def test_static_build(tmp_path, monkeypatch):
     assert (site / "google7b492885a94eebf9.html").read_text() == "google-site-verification: google7b492885a94eebf9.html"
     assert (site / "ads.txt").read_text() == "google.com, pub-6729579815744529, DIRECT, f08c47fec0942fa0\n"
     assert "adsbygoogle.js?client=ca-pub-6729579815744529" in home
+    assert 'id="visit-count"' in home and "/static/visits.js" in home and (site / "static/visits.js").exists()
+    assert "Abacus" in (site / "privacidade/index.html").read_text()
     priv = (site / "privacidade/index.html").read_text()
     assert "Google Ireland" in priv and "não usa cookies, nem próprios nem de terceiros" not in priv
 

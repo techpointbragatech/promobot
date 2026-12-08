@@ -491,3 +491,7 @@ a{color:#14703f}
 .ig-cta svg{width:20px;height:20px;fill:#fff}
 @media (max-width:1100px){.ig-cta{order:3}}
 @media (max-width:720px){.ig-cta{order:2;width:40px;height:40px}}
+
+/* contador de visitas discreto no cabeçalho */
+.top-inner{position:relative}
+.visit-count{position:absolute;left:62px;top:41px;font-size:11px;line-height:1;color:rgba(255,255,255,.85);white-space:nowrap}
