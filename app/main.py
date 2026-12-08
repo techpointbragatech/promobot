@@ -411,8 +411,7 @@ def best_deals(request: Request):
 
 @app.get("/sobre", response_class=HTMLResponse)
 def about(request: Request):
-    runs = db.get().execute("SELECT * FROM crawl_runs ORDER BY id DESC LIMIT 10").fetchall()
-    return templates.TemplateResponse(request, "about.html", {"runs": runs, "stats": site_stats()})
+    return templates.TemplateResponse(request, "about.html", {"stats": site_stats()})
 
 
 @app.get("/termos", response_class=HTMLResponse)
