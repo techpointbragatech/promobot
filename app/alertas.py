@@ -91,43 +91,109 @@ def _send(client: httpx.Client, chat_id, text: str) -> httpx.Response:
         "chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"})
 
 
+def _logo() -> str:
+    return f"{config.PUBLIC_BASE_URL.rstrip('/')}/static/logo-bot.png"
+
+
+def _send_photo(client: httpx.Client, chat_id, photo: str | None, text: str) -> httpx.Response:
+    """Mensagem com imagem (logótipo ou foto do produto); se a imagem falhar, vai só o texto."""
+    if photo and len(text) <= 1000:
+        r = client.post(f"{_api()}/sendPhoto", data={
+            "chat_id": chat_id, "photo": photo, "caption": text, "parse_mode": "HTML"})
+        if r.is_success or r.status_code == 403:
+            return r
+    return _send(client, chat_id, text)
+
+
+BOT_VERSION = "2"
+
+
+def setup_bot(client: httpx.Client) -> None:
+    """Descrição, frase curta e menu de comandos do bot (o que o cliente vê ao abrir). Só quando muda."""
+    conn = db.get()
+    if conn.execute("SELECT 1 FROM meta WHERE key='bot_setup' AND value=?", (BOT_VERSION,)).fetchone():
+        return
+    site = config.PUBLIC_BASE_URL.split("//")[-1]
+    calls = [
+        ("setMyDescription", {"description": (
+            f"🤖 Sou o robô do {config.SITE_NAME}. Vigio os preços do Continente, Pingo Doce, Auchan, Lidl e Aldi.\n\n"
+            f"🔔 Escolhe um produto em {site}, carrega em «Avisa-me quando baixar» e eu mando-te mensagem "
+            "quando o preço descer. É grátis.")}),
+        ("setMyShortDescription", {"short_description": (
+            f"Aviso-te quando o produto que queres baixar de preço. Grátis. {site}")}),
+        ("setMyCommands", {"commands": json.dumps([
+            {"command": "lista", "description": "Ver os produtos que segues"},
+            {"command": "parar", "description": "Cancelar todos os avisos"},
+            {"command": "start", "description": "Como funciona"}])}),
+    ]
+    ok = True
+    for method, data in calls:
+        try:
+            ok &= client.post(f"{_api()}/{method}", data=data).is_success
+        except httpx.HTTPError as e:
+            log.warning("falha em %s: %s", method, e)
+            ok = False
+    # foto de perfil do bot = logótipo do site (setMyProfilePhoto, Bot API 9.4)
+    try:
+        from pathlib import Path
+        logo = (Path(__file__).parent / "static" / "logo-bot.png").read_bytes()
+        r = client.post(f"{_api()}/setMyProfilePhoto",
+                        data={"photo": json.dumps({"type": "static", "photo": "attach://logo"})},
+                        files={"logo": ("logo.png", logo, "image/png")})
+        if not r.is_success:
+            log.warning("foto do bot não mudou: %s", r.text[:200])
+            ok = False
+    except (OSError, httpx.HTTPError) as e:
+        log.warning("foto do bot não mudou: %s", e)
+        ok = False
+    if ok:
+        with db.tx() as c:
+            c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('bot_setup', ?)", (BOT_VERSION,))
+
+
 def handle(chat_id, text: str) -> str:
-    """Trata uma mensagem privada enviada ao bot e devolve a resposta."""
+    """Trata uma mensagem privada enviada ao bot e devolve a resposta (só o texto)."""
+    return reply(chat_id, text)[0]
+
+
+def reply(chat_id, text: str) -> tuple[str, str | None]:
+    """Resposta a uma mensagem privada: (texto, imagem a juntar ou None)."""
     conn = db.get()
     h = chat_hash(chat_id)
     text = (text or "").strip()
     m = re.fullmatch(r"/start(?:@\w+)?\s+p(\d+)", text)
     if m:
-        p = conn.execute("SELECT id, name, store, price FROM products WHERE id=?", (int(m.group(1)),)).fetchone()
+        p = conn.execute("SELECT id, name, store, price, image FROM products WHERE id=?",
+                         (int(m.group(1)),)).fetchone()
         if not p:
-            return "Não encontrei esse produto. Abre-o outra vez no site e carrega em «Avisa-me»."
+            return "Não encontrei esse produto. Abre-o outra vez no site e carrega em «Avisa-me».", _logo()
         n = conn.execute("SELECT COUNT(*) FROM watch WHERE chat_hash=?", (h,)).fetchone()[0]
         exists = conn.execute("SELECT 1 FROM watch WHERE chat_hash=? AND product_id=?", (h, p["id"])).fetchone()
         if not exists and n >= MAX_PER_CHAT:
-            return f"Já segues {MAX_PER_CHAT} produtos, o máximo. Escreve /lista para veres ou /parar para recomeçar."
+            return f"Já segues {MAX_PER_CHAT} produtos, o máximo. Escreve /lista para veres ou /parar para recomeçar.", None
         with db.tx() as c:
             c.execute("INSERT OR REPLACE INTO watch (chat_hash, chat_enc, product_id, price, ts) VALUES (?,?,?,?,?)",
                       (h, encrypt_chat(chat_id), p["id"], p["price"], now_iso()))
         price = f" de {_euro(p['price'])}" if p["price"] else ""
         return (f"✅ Combinado! Aviso-te quando <b>{html.escape(p['name'])}</b> ({label(p['store'])}) baixar{price}.\n\n"
-                "Escreve /lista para veres o que segues e /parar para cancelar tudo.")
+                "Escreve /lista para veres o que segues e /parar para cancelar tudo."), (p["image"] or _logo())
     if re.fullmatch(r"/lista(?:@\w+)?", text):
         rows = conn.execute("""SELECT p.id, p.name, p.store, p.price FROM watch w JOIN products p ON p.id=w.product_id
                                WHERE w.chat_hash=? ORDER BY w.ts""", (h,)).fetchall()
         if not rows:
-            return "Ainda não segues nenhum produto. Abre um produto no site e carrega em «Avisa-me quando baixar»."
+            return "Ainda não segues nenhum produto. Abre um produto no site e carrega em «Avisa-me quando baixar».", None
         lines = [f'• <a href="{_link(r["id"])}">{html.escape(r["name"])}</a> ({label(r["store"])})'
                  + (f" {_euro(r['price'])}" if r["price"] else "") for r in rows]
-        return "🔔 Produtos que segues:\n" + "\n".join(lines) + "\n\nEscreve /parar para cancelar tudo."
+        return "🔔 Produtos que segues:\n" + "\n".join(lines) + "\n\nEscreve /parar para cancelar tudo.", None
     if re.fullmatch(r"/(parar|stop)(?:@\w+)?", text):
         with db.tx() as c:
             n = c.execute("DELETE FROM watch WHERE chat_hash=?", (h,)).rowcount
-        return f"🛑 Cancelei {n} aviso{'s' if n != 1 else ''}. Já não te envio mensagens." if n else \
-            "Não tinhas avisos ativos."
-    return (f"Olá! Sou o robô do {config.SITE_NAME}. Abre um produto em "
+        return (f"🛑 Cancelei {n} aviso{'s' if n != 1 else ''}. Já não te envio mensagens." if n else
+                "Não tinhas avisos ativos."), None
+    return (f"👋 Olá! Sou o robô do {config.SITE_NAME}. Abre um produto em "
             f'<a href="{config.PUBLIC_BASE_URL}">{config.PUBLIC_BASE_URL.split("//")[-1]}</a> '
             "e carrega em «🔔 Avisa-me quando baixar». Eu aviso-te aqui quando o preço descer.\n\n"
-            "/lista mostra o que segues · /parar cancela tudo.")
+            "/lista mostra o que segues · /parar cancela tudo."), _logo()
 
 
 def process_updates(client: httpx.Client) -> int:
@@ -149,7 +215,8 @@ def process_updates(client: httpx.Client) -> int:
         if chat.get("type") != "private" or "text" not in msg:
             continue
         try:
-            _send(client, chat["id"], handle(chat["id"], msg["text"]))
+            text, photo = reply(chat["id"], msg["text"])
+            _send_photo(client, chat["id"], photo, text)
             done += 1
         except httpx.HTTPError as e:
             log.warning("falha a responder no Telegram: %s", e)
@@ -168,7 +235,7 @@ def check_drops(client: httpx.Client) -> int:
     """Avisa quem segue um produto que baixou de preço desde o último aviso."""
     conn = db.get()
     rows = conn.execute("""SELECT w.chat_hash, w.chat_enc, w.price AS was, p.id, p.name, p.store, p.price, p.old_price,
-                                  p.is_deal, p.suspicious, p.lowest_ever
+                                  p.is_deal, p.suspicious, p.lowest_ever, p.image
                            FROM watch w JOIN products p ON p.id=w.product_id
                            WHERE p.price IS NOT NULL AND (w.price IS NULL OR p.price < w.price - 0.005)""").fetchall()
     sent = 0
@@ -176,7 +243,7 @@ def check_drops(client: httpx.Client) -> int:
     for r in rows:
         if r["chat_hash"] in gone:
             continue
-        lines = [f"📉 <b>Baixou de preço!</b>", f"<b>{html.escape(r['name'])}</b> · {label(r['store'])}"]
+        lines = ["📉 <b>Baixou de preço!</b>", f"<b>{html.escape(r['name'])}</b> · {label(r['store'])}"]
         lines.append(f"Agora: <b>{_euro(r['price'])}</b>" + (f" (era {_euro(r['was'])})" if r["was"] else ""))
         if r["lowest_ever"]:
             lines.append("⭐ O preço mais baixo que o robô já viu.")
@@ -184,7 +251,7 @@ def check_drops(client: httpx.Client) -> int:
             lines.append("⚠️ Atenção: o «preço antigo» anunciado pela loja não foi praticado nos últimos 30 dias.")
         lines.append(f'<a href="{_link(r["id"])}">Ver no {config.SITE_NAME}</a> · /parar para cancelar')
         try:
-            resp = _send(client, decrypt_chat(r["chat_enc"]), "\n".join(lines))
+            resp = _send_photo(client, decrypt_chat(r["chat_enc"]), r["image"] or _logo(), "\n".join(lines))
         except Exception as e:  # rede ou chave errada: tenta na próxima volta
             log.warning("falha a enviar aviso: %s", e)
             continue
@@ -205,6 +272,7 @@ def run() -> None:
     if not config.TELEGRAM_BOT_TOKEN:
         return
     with httpx.Client(timeout=20) as client:
+        setup_bot(client)
         n = process_updates(client)
         s = check_drops(client)
     log.info("alertas: %d mensagens tratadas, %d avisos de descida enviados", n, s)

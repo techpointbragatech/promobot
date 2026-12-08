@@ -417,9 +417,16 @@ def test_telegram_product_alerts(monkeypatch):
         if req.url.path.endswith("/getUpdates"):
             off = req.url.params.get("offset")
             return httpx.Response(200, json={"ok": True, "result": [] if off else updates})
-        if req.url.path.endswith("/sendMessage"):
+        if req.url.path.endswith(("/sendMessage", "/sendPhoto")):
             from urllib.parse import parse_qs
-            sent.append({k: v[0] for k, v in parse_qs(req.content.decode()).items()})
+            d = {k: v[0] for k, v in parse_qs(req.content.decode()).items()}
+            d.setdefault("text", d.get("caption", ""))
+            sent.append(d)
+            return httpx.Response(200, json={"ok": True})
+        if "/setMy" in req.url.path:
+            sent.append({"setup": req.url.path.rsplit("/", 1)[-1], "text": ""})
+            if req.url.path.endswith("ProfilePhoto"):
+                assert b"attach://logo" in req.content and b"\x89PNG" in req.content
             return httpx.Response(200, json={"ok": True})
         return httpx.Response(404)
 
@@ -435,11 +442,16 @@ def test_telegram_product_alerts(monkeypatch):
     repo.upsert(ProductItem(store="lidl", url="https://www.lidl.pt/p/1", name="Azeite <Virgem>", price=3.99))
     deals.recompute([pid])
     assert alertas.check_drops(client) == 1
+    assert sent[-1]["photo"].endswith("/static/logo-bot.png")  # sem foto do produto: vai o logótipo
     assert "Baixou" in sent[-1]["text"] and "3,99" in sent[-1]["text"] and sent[-1]["chat_id"] == "555"
     assert alertas.check_drops(client) == 0  # só avisa uma vez por descida
 
     assert "Azeite" in alertas.handle(555, "/lista")
     assert "Cancelei 1 aviso" in alertas.handle(555, "/parar")
+    assert alertas.reply(555, "/start")[1].endswith("logo-bot.png")
+    alertas.setup_bot(client)
+    alertas.setup_bot(client)  # só da primeira vez
+    assert [x["setup"] for x in sent if "setup" in x] == ["setMyDescription", "setMyShortDescription", "setMyCommands", "setMyProfilePhoto"]
     assert db.get().execute("SELECT COUNT(*) FROM watch").fetchone()[0] == 0
     _json.dumps(sent)
 
