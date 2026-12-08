@@ -6,7 +6,7 @@ import httpx
 
 from . import config, db
 from .deals import now_iso
-from .stores import label, section
+from .stores import label
 
 log = logging.getLogger("promobot.notify")
 
@@ -29,24 +29,6 @@ def format_message(p) -> str:
     return "\n".join(lines)
 
 
-TECH_PER_CYCLE = 3
-
-
-def pick_for_channel(rows) -> list:
-    """Supermercado primeiro; da tecnologia só até 3 por volta, e só com descida face ao histórico
-    (um desconto sobre o PVPR, o preço recomendado pela marca, não chega)."""
-    out, tech = [], 0
-    for p in rows:
-        if section(p["store"]) == "tech":
-            if tech >= TECH_PER_CYCLE or "média" not in (p["deal_reason"] or ""):
-                continue
-            tech += 1
-        out.append(p)
-        if len(out) >= config.TELEGRAM_MAX_PER_CYCLE:
-            break
-    return out
-
-
 def send_new_deals() -> int:
     if not (config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID):
         return 0
@@ -54,10 +36,9 @@ def send_new_deals() -> int:
         """SELECT p.* FROM products p
            WHERE p.is_deal=1 AND p.suspicious=0 AND p.discount_pct >= ?
              AND NOT EXISTS (SELECT 1 FROM alerts_sent a WHERE a.product_id=p.id AND a.price=p.price)
-           ORDER BY p.discount_pct DESC LIMIT 200""",
-        (config.TELEGRAM_MIN_DISCOUNT_PCT,),
+           ORDER BY p.discount_pct DESC LIMIT ?""",
+        (config.TELEGRAM_MIN_DISCOUNT_PCT, config.TELEGRAM_MAX_PER_CYCLE),
     ).fetchall()
-    rows = pick_for_channel(rows)
     sent = 0
     api = f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}"
     with httpx.Client(timeout=20) as client:

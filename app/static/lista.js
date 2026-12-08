@@ -23,7 +23,7 @@
     let d;
     try { d = await PB.load(); } catch (e) { out.innerHTML = '<p class="muted">Sem ligação. Tenta outra vez daqui a pouco.</p>'; return; }
     const stores = Object.keys(d.lojas).filter(s => !window.Prefs || Prefs.allows(s));
-    const rows = list.map(q => ({ q, by: PB.bestPerStore(d, q, stores, true) }));
+    const rows = list.map(q => ({ q, by: PB.bestPerStore(d, q, stores) }));
 
     // total por loja (só conta o que a loja tem)
     const tot = stores.map(s => {

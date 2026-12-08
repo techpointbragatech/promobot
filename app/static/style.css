@@ -496,10 +496,6 @@ a{color:#14703f}
 .top-inner{position:relative}
 .visit-count{position:absolute;left:62px;top:41px;font-size:11px;line-height:1;color:rgba(255,255,255,.85);white-space:nowrap}
 
-/* Radio Popular (secção Tecnologia e Casa) */
-.store-radiopopular{background:#fff1e6;color:#a3360a}
-.stab-radiopopular.on{background:#c2410c;border-color:#c2410c}
-.dot-radiopopular{background:#c2410c}
 
 /* ---- menu de categorias (ícones) ---- */
 .cat-title{font-size:16px;margin:14px 0 8px}

@@ -20,7 +20,7 @@ from . import config
 
 log = logging.getLogger("promobot.build")
 
-PAGES = ["/", "/melhores", "/tecnologia", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
+PAGES = ["/", "/melhores", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
          "/apoiar", "/anunciar"]
 FILES = ["/dados/produtos.json", "/manifest.webmanifest", "/sw.js", "/404.html"]
 
@@ -40,7 +40,7 @@ def build(out: Path) -> int:
     from anyio.from_thread import start_blocking_portal
 
     from . import compare, db, main
-    from .main import GROUPS, TECH_GROUPS, app, store_counts
+    from .main import GROUPS, app, store_counts
 
     # durante a publicação os dados não mudam: estatísticas e índice de comparação calculados uma vez
     # (antes, cada uma das ~30 mil páginas de produto voltava a percorrer a tabela inteira)
@@ -51,8 +51,8 @@ def build(out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     client = TestClient(app)  # sem «with»: não arranca o agendador do robô
     ids = [r[0] for r in db.get().execute("SELECT id FROM products WHERE price IS NOT NULL ORDER BY id")]
-    urls = PAGES + [f"/loja/{s['key']}" for s in store_counts(None)] + [f"/categoria/{k}" for k in GROUPS] \
-        + [f"/tecnologia/{k}" for k in TECH_GROUPS] + [f"/produto/{i}" for i in ids] + FILES
+    urls = PAGES + [f"/loja/{s['key']}" for s in store_counts()] + [f"/categoria/{k}" for k in GROUPS] \
+        + [f"/produto/{i}" for i in ids] + FILES
 
     t0, n = time.time(), 0
     try:

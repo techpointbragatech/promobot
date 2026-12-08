@@ -1,4 +1,4 @@
-// Menu lateral com todas as categorias (supermercado e tecnologia), lojas e páginas.
+// Menu lateral com todas as categorias, lojas e páginas.
 (function () {
   const btn = document.getElementById('menu-btn'), menu = document.getElementById('side-menu');
   const bg = document.getElementById('menu-bg'), x = document.getElementById('menu-x');

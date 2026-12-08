@@ -64,11 +64,10 @@
     words: q => norm(q).split(/\s+/).filter(Boolean).map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)),
     // o melhor produto de cada loja para o que se procura (lista de compras e pesquisa).
     // Compara pelo preço por kg/L/un quando a maioria tem a mesma unidade; senão, pelo preço.
-    // onlySuper: só supermercados (a lista de compras não mete eletrodomésticos)
-    bestPerStore(d, q, stores, onlySuper) {
+    bestPerStore(d, q, stores) {
       const words = PB.words(q);  // «bananas» também encontra «banana»
       if (!words.length) return {};
-      const cands = d.produtos.filter(p => (!onlySuper || !p.x) && stores.includes(p.s) && words.every(w => p.t.includes(w)));
+      const cands = d.produtos.filter(p => stores.includes(p.s) && words.every(w => p.t.includes(w)));
       if (!cands.length) return {};
       const best = Math.min(...cands.map(p => PB.rank(p, words)));
       const good = cands.filter(p => PB.rank(p, words) === best);

@@ -3,7 +3,7 @@
 {% block content %}
 <section class="hero">
   <h1><span aria-hidden="true">{{ cat_icon }}</span> {{ cat_label }}</h1>
-  <p class="muted">{{ 'Eletrodomésticos e tecnologia' if sec == 'tech' else 'Promoções de todos os supermercados' }}, da maior para a menor.</p>
+  <p class="muted">Promoções de todos os supermercados, da maior para a menor.</p>
 </section>
 {% include "_filters.html" %}
 {% if sponsor_slot %}{% include "_sponsored.html" %}{% endif %}
@@ -15,5 +15,5 @@
   {% endif %}
 </div>
 {% include "_filter_view.html" %}
-<script src="/static/deals.js?v=3"></script>
+<script src="/static/deals.js?v=4"></script>
 {% endblock %}

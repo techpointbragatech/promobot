@@ -24,9 +24,9 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if cfg.ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ cfg.ADSENSE_CLIENT }}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ cfg.ADSENSE_CLIENT }}" crossorigin="anonymous"></script>{% endif %}
-  <link rel="stylesheet" href="/static/style.css?v=35">
+  <link rel="stylesheet" href="/static/style.css?v=36">
   <script src="/static/prefs.js?v=2"></script>
-  <script src="/static/pb.js?v=3"></script>
+  <script src="/static/pb.js?v=4"></script>
   <script src="/static/fav.js?v=1"></script>
   <script src="/static/cart.js?v=1"></script>
   <script src="/static/install.js?v=2"></script>
@@ -46,7 +46,7 @@
   <script src="/static/welcome.js?v=1"></script>
   <script src="/static/visits.js?v=2" defer></script>
   <script src="/static/header.js?v=2" defer></script>
-  <script src="/static/menu.js?v=2" defer></script>
+  <script src="/static/menu.js?v=3" defer></script>
   <script src="/static/alerts.js?v=1" defer></script>
 {% block head %}{% endblock %}
 </head>
@@ -59,7 +59,7 @@
       <span id="visit-count" class="visit-count" title="Visitas ao site" hidden><span aria-hidden="true">👁</span> <b></b><span class="sr-only"> visitas</span></span>
     </div>
     <form action="/pesquisa" class="search" role="search">
-      <input type="search" name="q" placeholder="Procurar produto (ex.: leite, café, frigorífico)" value="{{ q or '' }}" aria-label="Procurar produto">
+      <input type="search" name="q" placeholder="Procurar produto (ex.: leite, café, detergente)" value="{{ q or '' }}" aria-label="Procurar produto">
     </form>
     <div class="top-social">
       {% if cfg.TELEGRAM_URL %}<a href="{{ cfg.TELEGRAM_URL }}" class="tg-cta" target="_blank" rel="noopener" aria-label="Canal do {{ site_name }} no Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.8c.3-1.3-.5-1.9-1.5-1.4zM9.6 14.3l-.4 4.1-1.6-5 10.6-6.7-8.6 7.6z"/></svg><span>@{{ cfg.TELEGRAM_URL.rsplit('/', 1)[-1] }}</span></a>{% endif %}
@@ -79,9 +79,6 @@
     <h3>🛒 Supermercado</h3>
     <a class="dm" href="/melhores"><span aria-hidden="true">⭐</span> Top 20 de hoje</a>
     {% for key, g in groups.items() %}<a class="dm" href="/categoria/{{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
-    <h3>📺 Eletrodomésticos e tecnologia</h3>
-    <a class="dm" href="/tecnologia"><span aria-hidden="true">✨</span> Todas as promoções</a>
-    {% for key, g in tech_groups.items() %}<a class="dm" href="/tecnologia/{{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
     <h3>🏪 Lojas</h3>
     {% for key, mod in stores.items() %}<a class="dm" href="/loja/{{ key }}"><span class="dot dot-{{ key }}" aria-hidden="true"></span> {{ mod.LABEL }}</a>{% endfor %}
     <h3>Mais</h3>

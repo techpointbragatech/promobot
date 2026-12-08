@@ -126,15 +126,14 @@ def _migrate(conn: sqlite3.Connection) -> None:
                         min30=NULL, suspicious=0, lowest_ever=0, deal_since=NULL
                         WHERE store='continente' AND price = CAST(price AS INTEGER)""")
         conn.execute("INSERT INTO meta VALUES ('fix_continente_cents', datetime('now'))")
-    # 12/2026: preços de 4 dígitos sem separador («1049.99») eram lidos como 104 €. Só a Radio Popular
-    # (acabada de entrar) foi afetada: apaga os produtos dela uma vez e o robô volta a lê-los.
-    if has_prices and not conn.execute("SELECT 1 FROM meta WHERE key='fix_4digit_prices'").fetchone():
+    # 12/2026: a Radio Popular (secção de tecnologia) saiu do site: apaga os produtos dela, uma só vez.
+    if has_prices and not conn.execute("SELECT 1 FROM meta WHERE key='remove_radiopopular'").fetchone():
         ids = "SELECT id FROM products WHERE store='radiopopular'"
         for table in ("prices", "alerts_sent"):
             if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
                 conn.execute(f"DELETE FROM {table} WHERE product_id IN ({ids})")
         conn.execute("DELETE FROM products WHERE store='radiopopular'")
-        conn.execute("INSERT INTO meta VALUES ('fix_4digit_prices', datetime('now'))")
+        conn.execute("INSERT INTO meta VALUES ('remove_radiopopular', datetime('now'))")
     conn.commit()
 
 

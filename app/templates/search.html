@@ -33,7 +33,7 @@
   try { d = await PB.load(); } catch (e) { count.textContent = 'Sem ligação. Tenta outra vez daqui a pouco.'; return; }
 
   // 🏆 onde é mais barato: o produto que melhor corresponde, em cada loja
-  const best = PB.bestPerStore(d, q, Object.keys(d.lojas), false);
+  const best = PB.bestPerStore(d, q, Object.keys(d.lojas));
   const ranked = Object.values(best).sort((a, b) => best.val(a) - best.val(b) || a.p - b.p);
   const unitLbl = { kg: 'kg', L: 'L', un: 'un' };
   if (ranked.length) {

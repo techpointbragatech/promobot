@@ -1,15 +1,6 @@
-from .parsers import aldi, auchan, continente, lidl, pingodoce, radiopopular
+from .parsers import aldi, auchan, continente, lidl, pingodoce
 
-STORES = {m.STORE: m for m in (continente, pingodoce, auchan, lidl, aldi, radiopopular)}
-
-
-def section(store: str) -> str:
-    """«super» (supermercados) ou «tech» (eletrodomésticos e tecnologia, em /tecnologia)."""
-    return getattr(STORES.get(store), "SECTION", "super")
-
-
-def in_section(sec: str) -> list[str]:
-    return [k for k in STORES if section(k) == sec]
+STORES = {m.STORE: m for m in (continente, pingodoce, auchan, lidl, aldi)}
 
 
 def label(store: str) -> str:

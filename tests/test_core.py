@@ -321,7 +321,7 @@ def test_static_build(tmp_path, monkeypatch):
     assert (site / "CNAME").read_text().strip() == "promobot.store"
     home = (site / "index.html").read_text()
     cat = (site / "categoria/mercearia/index.html").read_text()
-    assert (site / "tecnologia/tv/index.html").exists()
+    assert not (site / "tecnologia").exists()
     assert "Azeite Virgem" in cat and 'href="/seguir"' not in home and "Queres a tua loja aqui?" in cat
     anunciar = (site / "anunciar/index.html").read_text()
     assert "mailto:promobot011@gmail.com?subject=" in anunciar and "req-form" not in anunciar
@@ -375,54 +375,21 @@ def test_new_pages_and_compare():
         assert (p[a]["uv"], p[a]["uu"]) == (8.0, "L")
 
 
-RP_HTML = """<html><body><main><h1>Frigoríficos e Combinados</h1>
-<article class="product-grid-module module product link" itemscope itemtype="http://schema.org/Product"><div class="mobile">
- <meta itemprop="name" content="COMBINADO BOSCH KGN39VWEQ" /><meta itemprop="sku" content="123" />
- <div itemprop="brand" itemscope><meta itemprop="name" content="BOSCH"></div>
- <a href="https://www.radiopopular.pt/produto/combinado-bosch-kgn39vweq">x</a>
- <img src="/1x1.png" itemprop="image" content="https://s3/img/1.jpg">
- <div class="old-price notranslate fl"><p>PVPR*</p> €899 ,99</div>
- <div class="price notranslate fl" itemprop="price" content="599.99">599 ,99</div>
-</div></article></main></body></html>"""
-
-
-def test_radiopopular_and_tech_section():
-    """A Radio Popular fica na secção Tecnologia e Casa, longe das páginas de supermercado e do Top 20."""
+def test_radiopopular_removed():
+    """A secção de tecnologia saiu: sem /tecnologia, sem Radio Popular e a migração apaga os produtos antigos dela."""
     from fastapi.testclient import TestClient
 
-    from app import notify
     from app.main import app
-    from app.parsers import radiopopular
-    items = radiopopular.parse_listing(RP_HTML, "https://www.radiopopular.pt/categoria/combinados")
-    assert len(items) == 1
-    it = items[0]
-    assert (it.name, it.price, it.old_price, it.brand) == ("Combinado Bosch KGN39VWEQ", 599.99, 899.99, "Bosch")
-    assert it.extra["old_label"] == "PVPR" and it.category == "Frigoríficos e Combinados"
-    assert radiopopular.parse_listing(RP_HTML, "https://www.radiopopular.pt/") == []  # a inicial só descobre categorias
-    cats = radiopopular.discover_categories('<a href="/categoria/tvs">TV</a><a href="/categoria/acessorios-de-tv-2">a</a>', "")
-    assert cats == ["https://www.radiopopular.pt/categoria/tvs"]
-
+    from app.stores import STORES
+    assert "radiopopular" not in STORES
+    conn = db.connect(":memory:")
+    conn.execute("DELETE FROM meta WHERE key='remove_radiopopular'")
+    conn.execute("INSERT INTO products (store, url, name, first_seen, last_seen) VALUES ('radiopopular', 'https://x/1', 'TV', 'a', 'a')")
+    db._migrate(conn)
+    assert conn.execute("SELECT COUNT(*) FROM products WHERE store='radiopopular'").fetchone()[0] == 0
     db.set_connection(db.connect(":memory:"))
-    tech = repo.upsert(it)
-    food = repo.upsert(ProductItem(store="continente", url="https://www.continente.pt/produto/a-1.html",
-                                   name="Café Delta", price=3.0, old_price=4.0, category="Mercearia"))
-    deals.recompute([tech, food])
     with TestClient(app) as client:
         home = client.get("/").text
-        assert 'href="/tecnologia"' in home and "Combinado Bosch" in home  # destaques (com imagem) de tecnologia
-        assert "🥛" in home and 'href="/tecnologia/grandes"' in home  # menu com as categorias das duas secções
-        assert "Café Delta" in client.get("/categoria/mercearia").text
-        assert "Bosch" not in client.get("/categoria/mercearia").text and "Bosch" in client.get("/tecnologia/grandes").text
-        page = client.get("/tecnologia").text
-        assert "Combinado Bosch" in page and "Café Delta" not in page and "Grandes eletrodomésticos" in page
-        assert "Combinado Bosch" in client.get("/loja/radiopopular").text
-        assert "Combinado Bosch" not in client.get("/melhores").text
-        d = client.get("/dados/produtos.json").json()
-        p = {x["id"]: x for x in d["produtos"]}
-        assert p[tech]["x"] == 1 and p[tech]["g"] == "grandes" and "x" not in p[food]
-        assert d["tecnologia"] == ["radiopopular"]
-        assert 'value="radiopopular"' not in client.get("/ajustes").text  # «as minhas lojas» são só supermercados
-        assert 'href="/tecnologia/tv"' in home and 'href="/categoria/frescos"' in home  # menu lateral
-    # Telegram: desconto só sobre o PVPR não chega para a tecnologia
-    rows = db.get().execute("SELECT * FROM products ORDER BY discount_pct DESC").fetchall()
-    assert [r["store"] for r in notify.pick_for_channel(rows)] == ["continente"]
+        assert "/tecnologia" not in home and 'href="/categoria/frescos"' in home
+        assert client.get("/tecnologia").status_code == 404
+        assert "tecnologia" not in client.get("/dados/produtos.json").json()

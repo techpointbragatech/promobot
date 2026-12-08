@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <script>/* ligações antigas: /?cat=frescos -> /categoria/frescos */ (function () { const c = new URLSearchParams(location.search).get('cat'); if (c && /^[a-z]+$/.test(c)) location.replace('/categoria/' + c); })();</script>
-<h1 class="sr-only">{{ site_name }}: promoções verdadeiras nos supermercados e em tecnologia</h1>
+<h1 class="sr-only">{{ site_name }}: promoções verdadeiras nos supermercados</h1>
 {% with hl=hl_super, hl_title="🛒 Destaques do supermercado", hl_more="/melhores", hl_more_label="Ver o Top 20" %}{% include "_carousel.html" %}{% endwith %}
-{% with hl=hl_tech, hl_title="📺 Destaques em tecnologia", hl_more="/tecnologia", hl_more_label="Ver tudo em tecnologia" %}{% include "_carousel.html" %}{% endwith %}
 {% include "_sponsored.html" %}
-{% if not hl_super and not hl_tech %}
+{% if not hl_super %}
 <div class="empty">
   <h2>🤖 O robô está a fazer a primeira volta às lojas</h2>
   <p>Isto demora alguns minutos. Atualiza a página daqui a pouco.</p>

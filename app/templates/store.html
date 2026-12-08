@@ -14,9 +14,9 @@
   {% if products %}
   <div class="grid">{% for p in products %}{% include "_card.html" %}{% endfor %}</div>
   {% else %}
-  <div class="empty"><h2>Sem promoções neste momento</h2><p><a href="{{ '/tecnologia' if sec == 'tech' else '/' }}">Ver todas as lojas</a></p></div>
+  <div class="empty"><h2>Sem promoções neste momento</h2><p><a href="/">Ver todas as lojas</a></p></div>
   {% endif %}
 </div>
 {% include "_filter_view.html" %}
-<script src="/static/deals.js?v=3"></script>
+<script src="/static/deals.js?v=4"></script>
 {% endblock %}

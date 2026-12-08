@@ -1,13 +1,10 @@
 {# Filtros feitos no browser (sem servidor). data-loja limita a um supermercado. #}
-<div class="filters" id="deal-filters" data-loja="{{ loja }}"{% if cat_key is defined %} data-cat="{{ cat_key }}"{% endif %} data-sec="{{ sec if sec is defined and sec else 'super' }}">
-  {% set _tech = sec is defined and sec == 'tech' %}
+<div class="filters" id="deal-filters" data-loja="{{ loja }}"{% if cat_key is defined %} data-cat="{{ cat_key }}"{% endif %}>
   {% if cat_key is not defined %}
   <h2 class="cat-title">Categorias</h2>
   <div class="chips cat-menu" role="group" aria-label="Categorias">
     <button type="button" class="chip on" data-cat=""><span class="ci" aria-hidden="true">✨</span>Tudo</button>
     {% for key, g in groups.items() %}<button type="button" class="chip" data-cat="{{ key }}"><span class="ci" aria-hidden="true">{{ icons.get(key, '🏷️') }}</span>{{ g[0] }}</button>{% endfor %}
-    {% if _tech %}<a class="chip cat-link" href="/"><span class="ci" aria-hidden="true">🛒</span>Supermercado</a>
-    {% else %}<a class="chip cat-link" href="/tecnologia"><span class="ci" aria-hidden="true">📺</span>Tecnologia</a>{% endif %}
   </div>
   {% endif %}
   <div class="row">

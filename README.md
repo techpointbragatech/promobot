@@ -12,7 +12,6 @@ Um robô que vigia os preços dos supermercados portugueses e mostra a toda a ge
   | Auchan | Categorias completas, com paginação |
   | Lidl | Campanhas semanais (Promoções da semana, Ofertas Lidl Plus, etc.) |
   | Aldi | Oportunidades da semana |
-  | Radio Popular | Eletrodomésticos e tecnologia (secção /tecnologia): 1.ª página de cada categoria |
   | Continente | 1.ª página de cada (sub)categoria (o robots.txt proíbe a paginação) |
 
   Intermarché e El Corte Inglés bloqueiam robôs (HTTP 403) e a Mercadona e o Minipreço não respondem, por isso não estão incluídos.
@@ -92,7 +91,7 @@ Cria um ficheiro em `app/parsers/` com o mesmo formato de `auchan.py` e regista-
 - `listing_urls()`: como se pagina uma categoria;
 - `parse_listing()`: como se lê cada produto da grelha.
 
-Lojas que podiam ser as próximas: Worten, Fnac, Radio Popular. Antes de escrever o leitor, confirma que a loja não bloqueia robôs e lê o `robots.txt`.
+Lojas de eletrodomésticos (Worten, Fnac, MediaMarkt…) bloqueiam robôs, por isso ficaram de fora. Antes de escrever o leitor, confirma que a loja não bloqueia robôs e lê o `robots.txt`.
 
 ## Regras de boa conduta
 
