@@ -97,7 +97,8 @@
     if (s < 90) return 'agora mesmo';
     if (s < 3600) return `há ${Math.floor(s / 60)} min`;
     if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
-    return `há ${Math.floor(s / 86400)} dias`;
+    const d = Math.floor(s / 86400);
+    return `há ${d} dia${d === 1 ? '' : 's'}`;
   }
   function tick() { document.querySelectorAll('time[data-ago]').forEach(t => { t.textContent = ago(t.getAttribute('datetime')); }); }
   document.addEventListener('DOMContentLoaded', tick);

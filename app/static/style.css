@@ -70,6 +70,7 @@ s{color:var(--muted);font-size:14px}
 .tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;align-self:flex-start}
 .tag.warn{background:var(--warn-bg);color:var(--warn)}
 .tag.good{background:var(--good-bg);color:var(--brand-2)}
+.tag.ends{background:#fff1e0;color:#9a4a00}
 .empty{background:#fff;border-radius:var(--radius);padding:40px;text-align:center;box-shadow:var(--shadow)}
 .pager{display:flex;justify-content:center;gap:16px;align-items:center;margin:24px 0;color:var(--muted)}
 .pager a{font-weight:600}
@@ -99,6 +100,20 @@ s{color:var(--muted);font-size:14px}
 .chart .line{fill:none;stroke:var(--brand-2);stroke-width:2.5}
 .chart .area{fill:rgba(25,135,84,.08)}
 .chart circle{fill:var(--brand-2)}
+.chart .line{stroke-width:3}
+.chart .ref{stroke:#9a4a00;stroke-width:1.5;stroke-dasharray:5 5}
+.chart .ref-t{fill:#9a4a00;font-weight:600}
+.chart circle.now{fill:#fff;stroke:var(--brand-2);stroke-width:3}
+.hist-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 10px}
+.hist-sum div{background:#f6f8f7;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.hist-sum span{font-size:12px;color:var(--muted)}
+.hist-sum b{font-size:18px}
+.hist-sum .lo b{color:var(--brand-2)}
+.hist-sum .hi b{color:#b42318}
+.hist-verdict{margin:0 0 8px;font-weight:600;font-size:14px;padding:8px 10px;border-radius:10px}
+.hist-verdict.good{background:var(--good-bg);color:var(--brand-2)}
+.hist-verdict.warn{background:#fff1e0;color:#9a4a00}
+.hist-link{display:inline-block;margin:2px 0 8px;font-size:14px;font-weight:600;color:var(--brand-2)}
 .follow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .follow input{flex:1;min-width:240px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px}
 .prose li{margin-bottom:8px}
@@ -683,3 +698,5 @@ header.top .top-social .ig-cta{order:0;margin:0}
   .bk thead th{font-size:10px;letter-spacing:0}
   .bk td small{display:none}
 }
+@media (max-width:600px){.chart{font-size:20px}.chart .line{stroke-width:4}}
+#historico{scroll-margin-top:140px}

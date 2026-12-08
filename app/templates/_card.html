@@ -20,7 +20,9 @@
     <div class="fav-note" hidden></div>
     <button type="button" class="cart-add" data-cart-id="{{ p.id }}" data-store="{{ p.store }}" data-store-label="{{ store_label(p.store) }}"
             data-name="{{ p.name }}" data-price="{{ p.price }}" data-label="Adicionar"><span aria-hidden="true">🛒</span> <span class="lbl">Adicionar</span></button>
+    {% set _e = p.promo_note|ends if p.is_deal else "" %}
     {% if p.suspicious %}<div class="tag warn">⚠️ Desconto duvidoso</div>
+    {% elif _e %}<div class="tag ends">⏰ {{ _e }}</div>
     {% elif p.lowest_ever %}<div class="tag good">⭐ Mais baixo de sempre</div>
     {% elif p.deal_reason and 'média' in p.deal_reason %}<div class="tag good">📉 Abaixo da média</div>{% endif %}
   </div>

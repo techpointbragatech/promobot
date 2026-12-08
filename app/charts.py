@@ -3,16 +3,18 @@ from datetime import datetime, timezone
 from html import escape
 
 
-def price_chart_svg(points: list[tuple[str, float]], width: int = 640, height: int = 220) -> str:
+def price_chart_svg(points: list[tuple[str, float]], width: int = 640, height: int = 240, ref: float | None = None) -> str:
     if not points:
         return ""
     now = datetime.now(timezone.utc)
     data = [(datetime.fromisoformat(t), p) for t, p in points]
     data.append((now, data[-1][1]))  # prolonga o último preço até hoje
-    pad_l, pad_r, pad_t, pad_b = 56, 16, 16, 30
+    pad_l, pad_r, pad_t, pad_b = 84, 16, 18, 34
     t0, t1 = data[0][0], data[-1][0]
     span = max((t1 - t0).total_seconds(), 3600)
     lo, hi = min(p for _, p in data), max(p for _, p in data)
+    if ref:
+        lo, hi = min(lo, ref), max(hi, ref)
     if hi - lo < 0.01:
         lo, hi = lo * 0.9, hi * 1.1 + 0.01
     margin = (hi - lo) * 0.12
@@ -45,5 +47,12 @@ def price_chart_svg(points: list[tuple[str, float]], width: int = 640, height: i
           f'<text x="{width - pad_r}" y="{height - 8}" text-anchor="end">hoje</text>')
     dots = "".join(f'<circle cx="{x(t):.1f}" cy="{y(p):.1f}" r="3"><title>{escape(t.strftime("%d/%m %H:%M"))}: '
                    f'{p:.2f}€</title></circle>' for t, p in data[:-1])
+    refl = ""
+    if ref:
+        ry = y(ref)
+        refl = (f'<line x1="{pad_l}" x2="{width - pad_r}" y1="{ry:.1f}" y2="{ry:.1f}" class="ref"/>'
+                f'<text x="{width - pad_r}" y="{ry - 6:.1f}" text-anchor="end" class="ref-t">média 30 dias</text>')
+    tl, pl = data[-1]
+    now_dot = f'<circle cx="{x(tl):.1f}" cy="{y(pl):.1f}" r="6" class="now"/>'
     return (f'<svg viewBox="0 0 {width} {height}" class="chart" role="img" aria-label="Histórico de preços">'
-            f'{"".join(grid)}<path d="{area}" class="area"/><path d="{line}" class="line"/>{dots}{xl}</svg>')
+            f'{"".join(grid)}<path d="{area}" class="area"/>{refl}<path d="{line}" class="line"/>{dots}{now_dot}{xl}</svg>')

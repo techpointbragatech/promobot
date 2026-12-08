@@ -31,7 +31,8 @@
       {% if p.is_deal %}<span class="pct inline">-{{ p.discount_pct|round|int }}%</span>{% endif %}
     </div>
     {% if p.unit_price %}<p class="unit">{{ p.unit_price }}</p>{% endif %}
-    {% if p.promo_note %}<p class="note">🏷️ {{ p.promo_note }}</p>{% endif %}
+    {% if history|length > 1 %}<a class="hist-link" href="#historico">📈 Ver histórico de preços</a>{% endif %}
+    {% if p.promo_note %}<p class="note">🏷️ {{ p.promo_note }}{% set _e = p.promo_note|ends %}{% if _e and p.is_deal %} <span class="tag ends">⏰ {{ _e }}</span>{% endif %}</p>{% endif %}
 
     {% if p.suspicious %}
       <div class="box warn">⚠️ <b>Desconto duvidoso.</b> A loja anuncia «antes {{ p.old_price|euro }}», mas nos últimos 30 dias o robô nunca viu este produto a esse preço.</div>
@@ -70,9 +71,19 @@
   </div>
 </div>
 
-<section class="panel">
-  <h2>Histórico de preços</h2>
-  {% if history|length > 1 %}{{ chart|safe }}{% else %}<p class="muted">O histórico começa hoje: o gráfico aparece assim que o robô voltar a ver este produto.</p>{% endif %}
+<section class="panel" id="historico">
+  <h2>📈 Histórico de preços</h2>
+  {% if history|length > 1 %}
+  <div class="hist-sum">
+    <div><span>Agora</span><b>{{ p.price|euro }}</b></div>
+    <div class="lo"><span>Mais baixo</span><b>{{ hmin|euro }}</b></div>
+    <div class="hi"><span>Mais alto</span><b>{{ hmax|euro }}</b></div>
+    {% if p.median30 %}<div><span>Média 30 dias</span><b>{{ p.median30|euro }}</b></div>{% endif %}
+  </div>
+  {% if p.price and hmin and p.price <= hmin %}<p class="hist-verdict good">⭐ Este é o preço mais baixo que o robô já viu para este produto.</p>
+  {% elif p.price and p.median30 and p.price > p.median30 * 1.03 %}<p class="hist-verdict warn">⏳ Está acima da média dos últimos 30 dias. Se puderes, espera.</p>{% endif %}
+  {{ chart|safe }}
+  {% else %}<p class="muted">O histórico começa hoje: o gráfico aparece assim que o robô voltar a ver este produto.</p>{% endif %}
 </section>
 
 {% if compare %}

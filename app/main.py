@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import hmac
 
-from . import alertas, cabaz, compare, config, crawler, db, sponsors
+from . import alertas, cabaz, compare, config, crawler, db, deals, sponsors
 from .repo import normalize
 from .charts import price_chart_svg
 from .stores import STORES, label
@@ -104,7 +104,8 @@ def ago(ts: str | None) -> str:
         return f"há {s // 60} min"
     if s < 86400:
         return f"há {s // 3600} h"
-    return f"há {s // 86400} dias"
+    d = s // 86400
+    return f"há {d} dia{'s' if d != 1 else ''}"
 
 
 def ago_tag(ts: str | None):
@@ -126,6 +127,7 @@ def group_of(text: str | None) -> str:
 templates.env.filters["euro"] = euro
 templates.env.filters["ago"] = ago_tag
 templates.env.filters["group"] = group_of
+templates.env.filters["ends"] = deals.ends_label
 templates.env.globals.update(icons=ICONS, site_name=config.SITE_NAME, store_label=label, stores=STORES, groups=GROUPS, cfg=config, tg_bot=alertas.bot_username,
                              current_year=datetime.now().year)
 
@@ -188,7 +190,18 @@ def home(request: Request):
         # patrocínio na inicial só quando há um a sério (sem o «Queres a tua loja aqui?»)
         "sponsored": sponsored, "sponsor_slot": bool(sponsored),
         "hl_super": top_deals(n=12, per_store=3, need_image=True),
+        "hl_ending": ending_deals(),
     })
+
+
+def ending_deals(n: int = 12) -> list:
+    """Promoções verdadeiras que acabam hoje ou amanhã (quando a loja indica a data)."""
+    rows = db.get().execute(
+        """SELECT * FROM products WHERE is_deal=1 AND suspicious=0 AND discount_pct >= 10 AND image IS NOT NULL
+           AND promo_note IS NOT NULL ORDER BY discount_pct DESC""").fetchall()
+    today = deals.today_pt()
+    out = [r for r in rows if (e := deals.promo_end(r["promo_note"], today)) and 0 <= (e - today).days <= 1]
+    return mix_stores(out, n, 4) if out else []
 
 
 @app.get("/categoria/{key}", response_class=HTMLResponse)
@@ -301,7 +314,8 @@ def product(request: Request, pid: int):
     if len(compare_rows) > 1:
         compare_rows[0]["best"] = True
     return templates.TemplateResponse(request, "product.html", {
-        "p": p, "history": history, "chart": price_chart_svg([(h["ts"], h["price"]) for h in history]),
+        "p": p, "history": history, "chart": price_chart_svg([(h["ts"], h["price"]) for h in history], ref=p["median30"]),
+        "hmin": min((h["price"] for h in history), default=None), "hmax": max((h["price"] for h in history), default=None),
         "others": others, "compare": compare_rows if others else [], "by_unit": by_unit, "stats": site_stats(),
     })
 

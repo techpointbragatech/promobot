@@ -7,6 +7,7 @@ Um produto é marcado como promoção quando:
 Também marcamos "promoções suspeitas": a loja diz "antes X€", mas nos últimos 30 dias
 nunca vimos o produto a X€.
 """
+import re
 import statistics
 from datetime import datetime, timedelta, timezone
 
@@ -92,3 +93,42 @@ def recompute(product_ids: list[int] | None = None) -> int:
         stale = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
         c.execute("UPDATE products SET is_deal=0, deal_since=NULL WHERE last_seen < ? AND is_deal=1", (stale,))
     return n
+
+
+# ---------------- datas das promoções («Promoção até 07/12», «Disponível na loja 30.11. - 06.12.») ----------------
+
+_END = re.compile(r"(?:até|-|\ba)\s*(\d{1,2})[./](\d{1,2})\.?\s*$")
+
+
+def today_pt():
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Lisbon")).date()
+
+
+def promo_end(note: str | None, today=None):
+    """Último dia da promoção, se a loja o indicar no texto da promoção."""
+    if not note:
+        return None
+    m = _END.search(note.strip())
+    if not m:
+        return None
+    today = today or today_pt()
+    d, mth = int(m.group(1)), int(m.group(2))
+    year = today.year
+    if mth < today.month - 6:  # «até 04/01» visto em dezembro: é do ano seguinte
+        year += 1
+    elif mth > today.month + 6:
+        year -= 1
+    try:
+        return today.replace(year=year, month=mth, day=d)
+    except ValueError:
+        return None
+
+
+def ends_label(note: str | None) -> str:
+    """'Acaba hoje' / 'Acaba amanhã' / '' (para mostrar nos cartões)."""
+    end = promo_end(note)
+    if not end:
+        return ""
+    left = (end - today_pt()).days
+    return {0: "Acaba hoje", 1: "Acaba amanhã"}.get(left, "")

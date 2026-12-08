@@ -17,7 +17,7 @@
         <span class="store store-{{ p.store }}">{{ store_label(p.store) }}</span>
         <span class="hl-name">{{ p.name }}</span>
         <span class="hl-prices"><b>{{ p.price|euro }}</b>{% if p.old_price %} <s>{{ p.old_price|euro }}</s>{% elif p.median30 and p.median30 > p.price %} <s>{{ p.median30|euro }}</s>{% endif %}</span>
-        {% if p.lowest_ever %}<span class="tag good">⭐ Mais baixo de sempre</span>{% endif %}
+        {% set _e = p.promo_note|ends %}{% if _e %}<span class="tag ends">⏰ {{ _e }}</span>{% elif p.lowest_ever %}<span class="tag good">⭐ Mais baixo de sempre</span>{% endif %}
       </span>
     </a>
     {% endfor %}

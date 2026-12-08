@@ -480,3 +480,15 @@ def test_cabaz_da_semana():
     with TestClient(app) as client:
         html = client.get("/cabaz").text
     assert "Cabaz da semana" in html and "0,82 €" in html and "Mais barato" in html
+
+
+def test_promo_end_dates():
+    from datetime import date
+
+    from app.deals import promo_end
+    t = date(2026, 12, 8)
+    assert promo_end("Promoção até 07/12", t) == date(2026, 12, 7)
+    assert promo_end("Promoção até 04/01", t) == date(2027, 1, 4)
+    assert promo_end("Disponível na loja 30.11. - 06.12.", t) == date(2026, 12, 6)
+    assert promo_end("Preço com Lidl Plus · Disponível na loja de 11.12. a 13.12.", t) == date(2026, 12, 13)
+    assert promo_end("Oportunidade da semana", t) is None and promo_end(None, t) is None
