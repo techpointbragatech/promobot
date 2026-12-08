@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from . import alertas, config, db, deals, notify, repo
+from . import alertas, cabaz, config, db, deals, notify, repo
 from .fetcher import BlockedByRobots, Fetcher
 from .parsers import generic
 from .stores import STORES
@@ -163,6 +163,7 @@ def run_cycle() -> dict | None:
         deals.recompute(list(touched))
         _safe(notify.send_new_deals)
         _safe(alertas.run)
+        _safe(cabaz.record, db.get())
     finally:
         note = "; ".join(f"{k}: {v}" for k, v in status["stores"].items())
         with db.tx() as c:

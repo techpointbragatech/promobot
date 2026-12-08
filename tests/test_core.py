@@ -459,3 +459,24 @@ def test_product_page_share_and_seo(monkeypatch):
     assert "https://wa.me/?text=" in html
     assert f"https://t.me/promobot_alertas_bot?start=p{pid}" in html
     assert alertas.bot_username() == "promobot_alertas_bot"
+
+
+def test_cabaz_da_semana():
+    from fastapi.testclient import TestClient
+
+    from app import cabaz
+    from app.main import app
+    db.set_connection(db.connect(":memory:"))
+    for store, price, unit in (("continente", 0.82, "0,82 €/L"), ("pingodoce", 5.10, "0,85 €/L"), ("auchan", 0.90, "0,90 €/L")):
+        pid = repo.upsert(ProductItem(store=store, url=f"https://x/{store}/leite", name="Leite UHT Meio Gordo",
+                                      price=price, unit_price=unit))
+        deals.recompute([pid])
+    repo.upsert(ProductItem(store="auchan", url="https://x/a/choc", name="Leite UHT meio gordo chocolate",
+                            price=0.10, unit_price="0,10 €/L"))  # excluído: não é leite simples
+    b = cabaz.compute(db.get())
+    assert b["totals"] == {"continente": 0.82, "pingodoce": 0.85, "auchan": 0.9} and b["cheapest"] == "continente"
+    cabaz.record(db.get())
+    assert cabaz.history(db.get())[0]["totals"]["continente"] == 0.82
+    with TestClient(app) as client:
+        html = client.get("/cabaz").text
+    assert "Cabaz da semana" in html and "0,82 €" in html and "Mais barato" in html

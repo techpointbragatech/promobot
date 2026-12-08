@@ -20,7 +20,7 @@ from . import config
 
 log = logging.getLogger("promobot.build")
 
-PAGES = ["/", "/melhores", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
+PAGES = ["/", "/melhores", "/cabaz", "/lista", "/ajustes", "/pesquisa", "/favoritos", "/carrinho", "/sobre", "/termos", "/privacidade", "/instalar",
          "/apoiar", "/anunciar"]
 FILES = ["/dados/produtos.json", "/manifest.webmanifest", "/sw.js", "/404.html"]
 

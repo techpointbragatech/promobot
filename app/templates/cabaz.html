@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Cabaz da semana: onde fica mais barato · {{ site_name }}{% endblock %}
+{% block desc %}O mesmo cabaz de produtos básicos no Continente, Pingo Doce e Auchan: quanto custa em cada um esta semana, produto a produto.{% endblock %}
+{% block page %}cabaz{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🧺 Cabaz da semana</h1>
+  <p>Os mesmos {{ b.complete }} produtos básicos, em cada supermercado. O robô escolhe a opção mais barata de cada loja pelo preço por kg, litro ou unidade.</p>
+</section>
+
+{% if b.totals %}
+{% set lo = b.totals[b.cheapest] %}
+<div class="bk-totals">
+  {% for s, t in b.totals|dictsort(by='value') %}
+  <div class="bk-total{% if s == b.cheapest %} win{% endif %}">
+    <span class="store store-{{ s }}">{{ store_label(s) }}</span>
+    <b>{{ t|euro }}</b>
+    {% if s == b.cheapest %}<span class="tag good">💰 Mais barato</span>{% else %}<small>+{{ (t - lo)|euro }} ({{ ((t - lo) / lo * 100)|round|int }}% mais)</small>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <h2>Produto a produto</h2>
+  <div class="bk-wrap">
+  <table class="bk">
+    <thead><tr><th>Produto</th>{% for s in b.stores %}<th>{{ store_label(s) }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for it in b.rows %}
+      <tr{% if not it.complete %} class="off"{% endif %}>
+        <th scope="row">{{ it.name }}<small>{{ it.qty }}{% if not it.complete %} · fora do total{% endif %}</small></th>
+        {% for s in b.stores %}{% set c = it.by_store.get(s) %}
+        <td{% if c and c.best %} class="best"{% endif %}>
+          {% if c %}<a href="/produto/{{ c.p.id }}" title="{{ c.p.name }}"><b>{{ c.cost|euro }}</b><small>{{ c.p.name }}</small></a>{% else %}<span class="muted">—</span>{% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">O valor é o custo da quantidade indicada, calculado pelo preço por kg, litro ou unidade (um pack de 6 litros conta como 1 litro ao mesmo preço por litro). Toca num preço para veres o produto. Os produtos sem preço em todas as lojas ficam fora do total. O Lidl e o Aldi não entram porque no site só mostram as promoções.</p>
+</section>
+
+{% if hist|length > 1 %}
+<section class="panel">
+  <h2>Semana a semana</h2>
+  <div class="bk-wrap">
+  <table class="bk hist">
+    <thead><tr><th>Semana de</th>{% for s in b.stores %}<th>{{ store_label(s) }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for w in hist %}{% set mn = w.totals.values()|min %}
+      <tr><th scope="row">{{ w.week[8:10] }}/{{ w.week[5:7] }}</th>
+      {% for s in b.stores %}<td{% if w.totals.get(s) == mn %} class="best"{% endif %}>{{ w.totals.get(s)|euro }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">O total pode mudar de semana para semana também porque o cabaz só conta os produtos encontrados nas três lojas.</p>
+</section>
+{% endif %}
+{% else %}
+<div class="empty"><h2>🤖 O cabaz ainda está a ser montado</h2><p>O robô precisa de encontrar os produtos em todas as lojas. Volta daqui a pouco.</p></div>
+{% endif %}
+<p class="muted small">Atualizado {{ stats.last_run|ago }}.</p>
+{% endblock %}

@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import hmac
 
-from . import alertas, compare, config, crawler, db, sponsors
+from . import alertas, cabaz, compare, config, crawler, db, sponsors
 from .repo import normalize
 from .charts import price_chart_svg
 from .stores import STORES, label
@@ -407,6 +407,13 @@ def top_deals(n: int = 20, per_store: int = 5, need_image: bool = False) -> list
 def best_deals(request: Request):
     """Top 20: maiores descontos verdadeiros, no máximo 5 por loja, para ninguém ter de procurar."""
     return templates.TemplateResponse(request, "melhores.html", {"products": top_deals(), "stats": site_stats()})
+
+
+@app.get("/cabaz", response_class=HTMLResponse)
+def basket(request: Request):
+    conn = db.get()
+    return templates.TemplateResponse(request, "cabaz.html", {
+        "b": cabaz.compute(conn), "hist": cabaz.history(conn), "stats": site_stats()})
 
 
 @app.get("/sobre", response_class=HTMLResponse)

@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if cfg.ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ cfg.ADSENSE_CLIENT }}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ cfg.ADSENSE_CLIENT }}" crossorigin="anonymous"></script>{% endif %}
-  <link rel="stylesheet" href="/static/style.css?v=40">
+  <link rel="stylesheet" href="/static/style.css?v=41">
   <script src="/static/prefs.js?v=2"></script>
   <script src="/static/pb.js?v=4"></script>
   <script src="/static/fav.js?v=1"></script>
@@ -70,6 +70,7 @@
   <nav class="cat-bar" aria-label="Categorias">
     <div class="wrap cat-bar-in">
       <a href="/melhores" class="cb{% if _path == '/melhores' %} on{% endif %}"{% if _path == '/melhores' %} aria-current="page"{% endif %}><span aria-hidden="true">⭐</span> Top 20</a>
+      <a href="/cabaz" class="cb{% if _path == '/cabaz' %} on{% endif %}"{% if _path == '/cabaz' %} aria-current="page"{% endif %}><span aria-hidden="true">🧺</span> Cabaz</a>
       {% for key, g in groups.items() %}{% set _on = _path == '/categoria/' ~ key %}<a href="/categoria/{{ key }}" class="cb{% if _on %} on{% endif %}"{% if _on %} aria-current="page"{% endif %}><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
     </div>
   </nav>
@@ -85,6 +86,7 @@
       <b>🔔 Alertas grátis no Telegram</b><span>As melhores promoções chegam-te ao telemóvel, sem teres de procurar.</span></a>{% endif %}
     <h3>🛒 Supermercado</h3>
     <a class="dm" href="/melhores"><span aria-hidden="true">⭐</span> Top 20 de hoje</a>
+    <a class="dm" href="/cabaz"><span aria-hidden="true">🧺</span> Cabaz da semana</a>
     {% for key, g in groups.items() %}<a class="dm" href="/categoria/{{ key }}"><span aria-hidden="true">{{ icons.get(key, '🏷️') }}</span> {{ g[0] }}</a>{% endfor %}
     <h3>🏪 Lojas</h3>
     {% for key, mod in stores.items() %}<a class="dm" href="/loja/{{ key }}"><span class="dot dot-{{ key }}" aria-hidden="true"></span> {{ mod.LABEL }}</a>{% endfor %}
