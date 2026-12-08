@@ -547,3 +547,10 @@ a{color:#14703f}
 .cheap-box .li{border:0;padding:0;background:none;box-shadow:none}
 .s-bar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .s-bar select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff}
+
+/* cabeçalho que encolhe no telemóvel (header.js) */
+@media (max-width:720px){
+  header.top{transition:transform .25s ease}
+  header.top.compact{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+}
+@media (prefers-reduced-motion:reduce){header.top{transition:none}}
