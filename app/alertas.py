@@ -198,11 +198,10 @@ def reply(chat_id, text: str) -> tuple[str, str | None]:
 
 def process_updates(client: httpx.Client) -> int:
     """Lê as mensagens novas enviadas ao bot e responde. Devolve quantas tratou."""
-    conn = db.get()
-    row = conn.execute("SELECT value FROM meta WHERE key='tg_offset'").fetchone()
+    # Sem offset: o Telegram devolve só o que ainda não foi confirmado (a confirmação é feita no fim).
+    # Não guardar o número entre voltas: após uma semana sem mensagens a numeração recomeça noutro valor,
+    # e um offset antigo mais alto faria o Telegram apagar as mensagens novas sem as lermos.
     params = {"timeout": 0, "allowed_updates": json.dumps(["message"])}
-    if row:
-        params["offset"] = int(row["value"]) + 1
     r = client.get(f"{_api()}/getUpdates", params=params)
     r.raise_for_status()
     updates = r.json().get("result", [])
@@ -221,13 +220,11 @@ def process_updates(client: httpx.Client) -> int:
         except httpx.HTTPError as e:
             log.warning("falha a responder no Telegram: %s", e)
     if last is not None:
-        with db.tx() as c:
-            c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('tg_offset', ?)", (str(last),))
         # confirma ao Telegram que já lemos estas mensagens
         try:
             client.get(f"{_api()}/getUpdates", params={"offset": last + 1, "timeout": 0, "limit": 1})
-        except httpx.HTTPError:
-            pass
+        except httpx.HTTPError as e:
+            log.warning("falha a confirmar mensagens lidas (podem ser respondidas outra vez): %s", e)
     return done
 
 

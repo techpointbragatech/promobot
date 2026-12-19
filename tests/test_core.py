@@ -436,7 +436,6 @@ def test_telegram_product_alerts(monkeypatch):
     row = db.get().execute("SELECT * FROM watch").fetchone()
     assert "555" not in row["chat_enc"] and "555" not in row["chat_hash"]  # nunca em claro
     assert alertas.decrypt_chat(row["chat_enc"]) == "555" and row["price"] == 5.0
-    assert db.get().execute("SELECT value FROM meta WHERE key='tg_offset'").fetchone()[0] == "8"
 
     assert alertas.check_drops(client) == 0  # preço igual: não avisa
     repo.upsert(ProductItem(store="lidl", url="https://www.lidl.pt/p/1", name="Azeite <Virgem>", price=3.99))
@@ -504,3 +503,30 @@ def test_promo_end_dates():
     assert promo_end("Disponível na loja 30.11. - 06.12.", t) == date(2026, 12, 6)
     assert promo_end("Preço com Lidl Plus · Disponível na loja de 11.12. a 13.12.", t) == date(2026, 12, 13)
     assert promo_end("Oportunidade da semana", t) is None and promo_end(None, t) is None
+
+
+def test_bot_responde_quando_o_telegram_muda_a_numeracao(monkeypatch):
+    """Após uma semana sem mensagens, o update_id pode recomeçar mais baixo: não se pode perder a mensagem."""
+    import httpx
+
+    from app import alertas, config
+    monkeypatch.setattr(config, "TELEGRAM_BOT_TOKEN", "123:abc")
+    db.set_connection(db.connect(":memory:"))
+    with db.tx() as c:  # número antigo guardado pelas versões anteriores
+        c.execute("INSERT INTO meta (key, value) VALUES ('tg_offset', '547057706')")
+    pending = [{"update_id": 1000, "message": {"chat": {"id": 42, "type": "private"}, "text": "/start"}}]
+    sent = []
+
+    def handler(req: httpx.Request):
+        if req.url.path.endswith("/getUpdates"):
+            off = req.url.params.get("offset")
+            if off:  # como o Telegram: confirma (apaga) tudo o que está abaixo do offset
+                pending[:] = [u for u in pending if u["update_id"] >= int(off)]
+            return httpx.Response(200, json={"ok": True, "result": list(pending)})
+        sent.append(req.url.path)
+        return httpx.Response(200, json={"ok": True})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert alertas.process_updates(client) == 1
+    assert alertas.process_updates(client) == 0  # já confirmada: não responde duas vezes
+    assert len(sent) == 1
