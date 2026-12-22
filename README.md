@@ -49,7 +49,7 @@ Testes: `pytest -q`
 
 O PromoBot está publicado em **https://promobot.store** sem servidor e sem custos:
 
-- O **GitHub Actions** corre o robô de 6 em 6 horas (`.github/workflows/robo.yml`): vai às lojas, atualiza os preços
+- O **GitHub Actions** verifica de hora a hora e corre o robô quando os preços têm mais de 5 h 30 (`.github/workflows/robo.yml`): vai às lojas, atualiza os preços
   e gera o site como ficheiros (`python -m app.static_build --crawl --out _site`).
 - O **GitHub Pages** publica esses ficheiros em `promobot.store`.
 - O histórico de preços fica no ramo **`dados`** (`promobot.db.gz`), substituído a cada volta, por isso não cresce.
