@@ -1,10 +1,12 @@
-# O robô do PromoBot: de 6 em 6 horas visita as lojas, guarda os preços e publica o site em promobot.store.
+# O robô do PromoBot: mais ou menos de 6 em 6 horas visita as lojas, guarda os preços e publica o site em promobot.store.
 # O histórico de preços (base de dados) fica no ramo «dados», sempre com um único commit (não cresce).
 name: Robô PromoBot
 
 on:
   schedule:
-    - cron: "17 */6 * * *"     # 00:17, 06:17, 12:17, 18:17 (UTC)
+    # O GitHub atrasa ou salta muitas horas marcadas. Por isso tenta-se de hora a hora, e o trabalho
+    # «verificar» só deixa ir às lojas quando os preços já têm mais de 5 h 30.
+    - cron: "17 * * * *"
   workflow_dispatch:            # botão «Run workflow» para correr já
   push:
     branches: [main]            # mudanças no site: publica sem ir às lojas
@@ -13,10 +15,6 @@ permissions:
   contents: write               # guardar a base de dados no ramo «dados»
   pages: write
   id-token: write
-
-concurrency:
-  group: robo
-  cancel-in-progress: false
 
 env:
   STATIC_SITE: "1"
@@ -34,7 +32,43 @@ env:
   SUPPORT_KOFI_URL: ${{ vars.SUPPORT_KOFI_URL }}
 
 jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      correr: ${{ steps.v.outputs.correr }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          ESTE: ${{ github.run_id }}
+        run: |
+          correr=true
+          if [ "$EVENTO" = "schedule" ]; then
+            # se não conseguir ler a data ou as voltas, corre na mesma
+            ultima=$(gh api "repos/$REPO/commits/dados" --jq .commit.committer.date || true)
+            [[ "$ultima" =~ ^20[0-9T:Z-]+$ ]] || ultima=1970-01-01
+            idade=$(( $(date +%s) - $(date -d "$ultima" +%s) ))
+            outras=$(gh api "repos/$REPO/actions/workflows/robo.yml/runs?status=in_progress" \
+              --jq "[.workflow_runs[] | select(.id != $ESTE)] | length" || true)
+            [[ "$outras" =~ ^[0-9]+$ ]] || outras=0
+            echo "Preços com $((idade / 60)) minutos; outras voltas a correr: $outras"
+            if [ "$idade" -lt 19800 ] || [ "$outras" -gt 0 ]; then correr=false; fi
+          fi
+          echo "correr=$correr" >> "$GITHUB_OUTPUT"
+
   robo:
+    needs: verificar
+    if: needs.verificar.outputs.correr == 'true'
+    # só uma volta de cada vez (aqui e não no topo, para as verificações não cancelarem voltas em espera)
+    concurrency:
+      group: robo
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
